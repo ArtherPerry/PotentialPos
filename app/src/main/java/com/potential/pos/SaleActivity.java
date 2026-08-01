@@ -100,13 +100,12 @@ public class SaleActivity extends AppCompatActivity {
 
         b.toolbar.inflateMenu(R.menu.menu_sale);
         b.toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_products) {
-                startActivity(new Intent(this, ProductListActivity.class));
+            if (item.getItemId() == R.id.action_logout) {
+                confirmLogout();
                 return true;
             }
             return false;
         });
-
         refresh();
     }
 
@@ -187,5 +186,25 @@ public class SaleActivity extends AppCompatActivity {
         long total = roundedTotal();
         b.totalAmount.setText(Kyat.formatWithSymbol(total));
         b.btnCharge.setText(empty ? "Charge" : "Charge " + Kyat.format(total));
+    }
+    private void confirmLogout() {
+        if (!cart.isEmpty()) {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Sale in progress")
+                    .setMessage("The current cart will be discarded. Log out anyway?")
+                    .setPositiveButton("Log out", (d, w) -> logout())
+                    .setNegativeButton("Cancel", null)
+                    .show();
+            return;
+        }
+        logout();
+    }
+
+    private void logout() {
+        com.potential.pos.data.Session.logout();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }

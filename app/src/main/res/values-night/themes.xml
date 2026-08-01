@@ -1,7 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.Potential" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/jade</item>
+        <item name="colorOnPrimary">@color/on_jade</item>
+        <item name="colorPrimaryContainer">@color/jade_wash</item>
+        <item name="colorOnPrimaryContainer">@color/jade</item>
+
+        <item name="colorSecondary">@color/ink</item>
+        <item name="colorOnSecondary">@color/on_ink</item>
+
+        <item name="colorError">@color/danger</item>
+        <item name="colorOnError">#FFFFFF</item>
+
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="colorSurface">@color/card</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_soft</item>
+        <item name="colorOutline">@color/hairline</item>
+
+        <item name="android:statusBarColor">@color/chrome</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
+
+    <style name="Theme.Potential" parent="Base.Theme.Potential" />
 </resources>

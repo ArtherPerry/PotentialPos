@@ -11,17 +11,20 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Potential">
-        <activity android:name=".TenderActivity" />
-        <activity android:name=".ProductListActivity" />
-        <activity android:name=".ProductEditActivity" />
         <activity
-            android:name=".SaleActivity"
+            android:name=".LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".HubActivity" />
+        <activity android:name=".SaleActivity" />
+        <activity android:name=".TenderActivity" />
+        <activity android:name=".ProductListActivity" />
+        <activity android:name=".ProductEditActivity" />
     </application>
 
 </manifest>
