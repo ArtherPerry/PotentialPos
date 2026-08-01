@@ -39,8 +39,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
     public void onBindViewHolder(@NonNull VH holder, int position) {
         CartLine line = lines.get(position);
         holder.b.lineName.setText(line.product.name);
-        holder.b.lineUnitPrice.setText(
-                Kyat.format(line.product.price) + " × " + Qty.format(line.qtyMilli));
+        holder.b.lineUnitPrice.setText(Kyat.format(line.product.price) + " each");
         holder.b.lineQty.setText(Qty.format(line.qtyMilli));
         holder.b.lineTotal.setText(Kyat.format(line.lineTotal()));
 

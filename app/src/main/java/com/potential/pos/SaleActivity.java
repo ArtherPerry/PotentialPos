@@ -40,11 +40,15 @@ public class SaleActivity extends AppCompatActivity {
     private QuickKeyAdapter gridAdapter;
     private ActivityResultLauncher<Intent> tenderLauncher;
 
+    private ActivityResultLauncher<Intent> scanLauncher;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         b = ActivitySaleBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        getWindow().setStatusBarColor(
+                androidx.core.content.ContextCompat.getColor(this, R.color.chrome));
 
         cartAdapter = new CartAdapter(cart, this::changeQty);
         b.cartList.setLayoutManager(new LinearLayoutManager(this));
@@ -98,14 +102,27 @@ public class SaleActivity extends AppCompatActivity {
             tenderLauncher.launch(intent);
         });
 
-        b.toolbar.inflateMenu(R.menu.menu_sale);
-        b.toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_logout) {
-                confirmLogout();
+        com.potential.pos.ui.AccountSheet.attach(this, b.userChip.getRoot(), proceed -> {
+            if (cart.isEmpty()) {
                 return true;
             }
+            com.potential.pos.ui.AccountSheet.confirmThen(this,
+                    "This sale has " + cart.size() + " items that will be discarded.",
+                    proceed);
             return false;
         });
+        scanLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                        return;
+                    }
+                    String barcode = result.getData().getStringExtra(ScanActivity.EXTRA_BARCODE);
+                    handleScan(barcode);
+                });
+
+        b.btnScan.setOnClickListener(v ->
+                scanLauncher.launch(new Intent(this, ScanActivity.class)));
         refresh();
     }
 
@@ -187,24 +204,26 @@ public class SaleActivity extends AppCompatActivity {
         b.totalAmount.setText(Kyat.formatWithSymbol(total));
         b.btnCharge.setText(empty ? "Charge" : "Charge " + Kyat.format(total));
     }
-    private void confirmLogout() {
-        if (!cart.isEmpty()) {
-            new androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Sale in progress")
-                    .setMessage("The current cart will be discarded. Log out anyway?")
-                    .setPositiveButton("Log out", (d, w) -> logout())
-                    .setNegativeButton("Cancel", null)
-                    .show();
+    /**
+     * A scan that matches goes straight into the cart. A scan that doesn't is
+     * not an error the cashier can fix — cashiers cannot add products — so the
+     * barcode goes into the search box and they find the item by name instead.
+     */
+    private void handleScan(String barcode) {
+        if (barcode == null || barcode.trim().isEmpty()) {
             return;
         }
-        logout();
+        Product match = CatalogStore.byBarcode(barcode.trim());
+        if (match != null) {
+            addToCart(match);
+            Snackbar.make(b.getRoot(), match.name, Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        b.searchBox.setText("");
+        Snackbar.make(b.getRoot(),
+                "No product with barcode " + barcode + " — search by name",
+                Snackbar.LENGTH_LONG).show();
+        b.searchBox.requestFocus();
     }
 
-    private void logout() {
-        com.potential.pos.data.Session.logout();
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
-    }
 }

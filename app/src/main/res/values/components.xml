@@ -6,8 +6,8 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
         <item name="cornerRadius">12dp</item>
-        <item name="backgroundTint">@color/jade</item>
-        <item name="android:textColor">@color/on_jade</item>
+        <item name="backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/on_accent</item>
     </style>
 
     <style name="Button.Quiet" parent="Widget.Material3.Button.OutlinedButton">
@@ -21,8 +21,8 @@
     </style>
 
     <style name="Toolbar.Dark" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/ink</item>
-        <item name="titleTextColor">@color/on_ink</item>
+        <item name="android:background">@drawable/bg_login_hero</item>
+        <item name="titleTextColor">@color/on_chrome</item>
         <item name="android:elevation">0dp</item>
     </style>
 

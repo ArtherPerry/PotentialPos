@@ -4,140 +4,202 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/surface"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Toolbar.Dark"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        app:navigationIcon="@android:drawable/ic_menu_close_clear_cancel"
-        app:title="Payment"
-        app:titleTextColor="?attr/colorOnPrimary" />
+        app:navigationIcon="@drawable/ic_close"
+        app:title="Payment" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:alpha="0.6"
-                android:text="Amount due"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/amountDue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="40sp"
-                android:textStyle="bold"
-                tools:text="1,400 Ks" />
+            android:orientation="vertical">
 
             <LinearLayout
-                android:id="@+id/roundingRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal"
-                android:visibility="gone"
-                tools:visibility="visible">
+                android:background="@color/card"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingTop="22dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="22dp">
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:alpha="0.6"
-                    android:textSize="13sp"
-                    android:text="Rounding" />
-
-                <TextView
-                    android:id="@+id/roundingAmount"
+                    style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:alpha="0.6"
-                    android:textSize="13sp"
-                    tools:text="+25" />
+                    android:text="Amount due" />
+
+                <TextView
+                    android:id="@+id/amountDue"
+                    style="@style/Text.Numeric.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/accent"
+                    tools:text="1,400 Ks" />
+
+                <LinearLayout
+                    android:id="@+id/roundingRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_pill_wash"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="6dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cash rounding"
+                        android:textColor="@color/amber"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/roundingAmount"
+                        style="@style/Text.Numeric"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:textColor="@color/amber"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="+25" />
+                </LinearLayout>
             </LinearLayout>
 
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tenderTabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:background="@color/card"
+                app:tabIndicatorColor="@color/accent"
+                app:tabIndicatorHeight="3dp"
+                app:tabSelectedTextColor="@color/accent"
+                app:tabTextColor="@color/ink_soft"
                 app:tabMode="fixed" />
 
             <LinearLayout
                 android:id="@+id/cashPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="20dp"
+                android:paddingEnd="16dp">
 
                 <TextView
+                    style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:alpha="0.6"
-                    android:text="Cash received"
-                    android:textSize="13sp" />
+                    android:layout_marginBottom="8dp"
+                    android:text="Cash received" />
 
                 <EditText
                     android:id="@+id/tenderedInput"
+                    style="@style/Text.Numeric"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_input_filled"
+                    android:gravity="center_vertical|end"
                     android:hint="0"
                     android:importantForAutofill="no"
                     android:inputType="number"
                     android:maxLines="1"
-                    android:textSize="28sp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:textColorHint="@color/ink_faint"
+                    android:textSize="30sp"
+                    android:textStyle="bold"
                     tools:text="2,000" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExact"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Button.Quiet"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Exact amount" />
+                    android:layout_height="52dp"
+                    android:layout_marginTop="14dp"
+                    android:text="Exact amount"
+                    app:cornerRadius="14dp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNote500"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="+ 500" />
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNote1000"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="+ 1,000" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNote500"
+                        style="@style/Button.Quiet"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:text="500"
+                        app:cornerRadius="14dp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNote5000"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="+ 5,000" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNote1000"
+                        style="@style/Button.Quiet"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:text="1,000"
+                        app:cornerRadius="14dp" />
+                </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNote10000"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="+ 10,000" />
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNote5000"
+                        style="@style/Button.Quiet"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:text="5,000"
+                        app:cornerRadius="14dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNote10000"
+                        style="@style/Button.Quiet"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:text="10,000"
+                        app:cornerRadius="14dp" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnClearTendered"
@@ -145,7 +207,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Clear" />
+                    android:layout_marginBottom="16dp"
+                    android:text="Clear"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ink_soft" />
             </LinearLayout>
 
             <LinearLayout
@@ -153,41 +218,77 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="20dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="20dp"
                 android:visibility="gone">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_wash"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Before you confirm"
+                        android:textColor="@color/amber"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Show the shop QR code, then check the payment notification on your phone before tapping Confirm."
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:alpha="0.7"
-                    android:text="Show the shop QR code to the customer, then confirm payment from the notification."
-                    android:textSize="14sp" />
+                    android:layout_marginBottom="8dp"
+                    android:text="Reference number" />
 
                 <EditText
                     android:id="@+id/referenceInput"
+                    style="@style/Text.Body"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:hint="Reference number (optional)"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_input_filled"
+                    android:hint="Optional"
                     android:importantForAutofill="no"
                     android:inputType="text"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:textColorHint="@color/ink_faint"
+                    android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
     <View
+        style="@style/Divider"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:alpha="0.2"
-        android:background="?attr/colorOnSurface" />
+        android:layout_height="1dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingStart="20dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -197,30 +298,27 @@
 
             <TextView
                 android:id="@+id/changeLabel"
+                style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:alpha="0.6"
-                android:text="Change"
-                android:textSize="13sp" />
+                android:text="Change" />
 
             <TextView
                 android:id="@+id/changeAmount"
+                style="@style/Text.Numeric.Total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0 Ks"
-                android:textSize="26sp"
-                android:textStyle="bold"
                 tools:text="600 Ks" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConfirm"
+            style="@style/Button.Primary"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
+            android:layout_height="58dp"
             android:enabled="false"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:text="Confirm"
-            android:textSize="16sp" />
+            android:minWidth="150dp"
+            android:text="Confirm" />
     </LinearLayout>
 </LinearLayout>

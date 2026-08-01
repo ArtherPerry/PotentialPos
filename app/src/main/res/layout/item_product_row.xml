@@ -8,39 +8,39 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="12dp">
+    android:paddingStart="18dp"
+    android:paddingTop="15dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="15dp">
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingEnd="14dp">
 
         <TextView
             android:id="@+id/rowName"
+            style="@style/Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:lineSpacingExtra="4sp"
-            android:textSize="16sp"
             tools:text="ခေါက်ဆွဲခြောက်" />
 
         <TextView
             android:id="@+id/rowMeta"
+            style="@style/Text.Numeric.Small"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:alpha="0.6"
-            android:textSize="13sp"
+            android:layout_marginTop="2dp"
             tools:text="8851234567890" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/rowPrice"
+        style="@style/Text.Numeric.Price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
-        android:textStyle="bold"
+        android:textColor="@color/accent"
         tools:text="500" />
 </LinearLayout>

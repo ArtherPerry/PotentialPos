@@ -21,6 +21,8 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        getWindow().setStatusBarColor(
+                androidx.core.content.ContextCompat.getColor(this, R.color.accent));
 
         b.btnLogin.setOnClickListener(v -> attemptLogin());
 
@@ -30,6 +32,17 @@ public class LoginActivity extends AppCompatActivity {
                 return true;
             }
             return false;
+        });
+        b.btnTogglePassword.setOnClickListener(v -> {
+            boolean hidden = b.inputPassword.getInputType()
+                    == (android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            b.inputPassword.setInputType(hidden
+                    ? android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    : android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            b.inputPassword.setSelection(b.inputPassword.getText().length());
         });
     }
 

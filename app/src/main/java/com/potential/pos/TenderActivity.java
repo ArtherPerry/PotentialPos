@@ -131,12 +131,17 @@ public class TenderActivity extends AppCompatActivity {
 
         if (cashSelected) {
             long change = tendered - due;
-            b.changeLabel.setText(change < 0 ? "Short by" : "Change");
+            boolean short_ = change < 0;
+            b.changeLabel.setText(short_ ? "Short by" : "Change");
             b.changeAmount.setText(Kyat.formatWithSymbol(Math.abs(change)));
+            b.changeAmount.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    this, short_ ? R.color.danger : R.color.ink));
             b.btnConfirm.setEnabled(tendered >= due && due > 0);
         } else {
             b.changeLabel.setText("Change");
             b.changeAmount.setText(Kyat.formatWithSymbol(0));
+            b.changeAmount.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    this, R.color.ink));
             b.btnConfirm.setEnabled(due > 0);
         }
     }

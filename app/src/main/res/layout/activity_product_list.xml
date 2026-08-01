@@ -3,7 +3,8 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/surface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,31 +13,52 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Toolbar.Dark"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            app:navigationIcon="@android:drawable/ic_menu_close_clear_cancel"
-            app:title="Products"
-            app:titleTextColor="?attr/colorOnPrimary" />
+            app:navigationIcon="@drawable/ic_close"
+            app:title="Products" />
 
-        <EditText
-            android:id="@+id/searchBox"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="12dp"
-            android:hint="Search name or barcode"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLines="1" />
+            android:layout_height="46dp"
+            android:layout_margin="14dp"
+            android:background="@drawable/bg_stepper"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Search"
+                android:src="@drawable/ic_search" />
+
+            <EditText
+                android:id="@+id/searchBox"
+                style="@style/Text.Body"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Search name or barcode"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColorHint="@color/ink_faint"
+                android:textSize="15sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/emptyState"
+            style="@style/Text.Numeric.Small"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:alpha="0.5"
             android:gravity="center"
-            android:text="No products"
+            android:text="No products yet. Tap + to add one."
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -45,7 +67,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingBottom="88dp" />
+            android:paddingBottom="96dp" />
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -53,7 +75,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
+        android:layout_margin="18dp"
         android:contentDescription="Add product"
-        android:src="@android:drawable/ic_input_add" />
+        android:src="@drawable/ic_plus"
+        app:backgroundTint="@color/accent"
+        app:tint="@color/on_accent" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

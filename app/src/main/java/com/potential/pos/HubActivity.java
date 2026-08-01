@@ -19,6 +19,8 @@ public class HubActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityHubBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        getWindow().setStatusBarColor(
+                androidx.core.content.ContextCompat.getColor(this, R.color.accent_dark));
 
         User user = Session.current();
         if (user == null) {
@@ -41,7 +43,7 @@ public class HubActivity extends AppCompatActivity {
         b.btnReports.setOnClickListener(v ->
                 startActivity(new Intent(this, ProductListActivity.class)));
 
-        b.toolbar.inflateMenu(R.menu.menu_hub);
+        com.potential.pos.ui.AccountSheet.attach(this, b.userChip.getRoot(), null);
         b.toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_logout) {
                 Session.logout();

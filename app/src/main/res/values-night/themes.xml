@@ -2,10 +2,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Base.Theme.Potential" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/jade</item>
-        <item name="colorOnPrimary">@color/on_jade</item>
-        <item name="colorPrimaryContainer">@color/jade_wash</item>
-        <item name="colorOnPrimaryContainer">@color/jade</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_wash</item>
+        <item name="colorOnPrimaryContainer">@color/accent</item>
 
         <item name="colorSecondary">@color/ink</item>
         <item name="colorOnSecondary">@color/on_ink</item>

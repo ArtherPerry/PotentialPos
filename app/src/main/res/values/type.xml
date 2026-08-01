@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- Base for the dotted-name hierarchy below. Android reads "Text.Numeric"
+         as inheriting from "Text", so this must exist even though it is empty. -->
+    <style name="Text" />
+
     <!-- Tabular figures keep price columns aligned. Applied to every
          numeric field in the app. -->
     <style name="Text.Numeric">

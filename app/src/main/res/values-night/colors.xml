@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#EFE7D9</color>
+    <color name="ink_soft">#B0A38D</color>
+    <color name="ink_faint">#857A67</color>
+
+    <color name="accent">#C9A25A</color>
+    <color name="accent_dark">#A8843F</color>
+    <color name="accent_wash">#2E2618</color>
+
+    <color name="surface">#16130E</color>
+    <color name="card">#211D16</color>
+    <color name="hairline">#342E23</color>
+
+    <color name="amber">#D08A3E</color>
+    <color name="amber_wash">#2E2413</color>
+    <color name="danger">#E0705E</color>
+
+    <!-- Bright gold needs dark text on it, not white. -->
+    <color name="on_accent">#1A1509</color>
+    <color name="on_ink">#16130E</color>
+
+    <color name="chrome">#6E5325</color>
+    <color name="on_chrome">#F7F1E6</color>
+</resources>

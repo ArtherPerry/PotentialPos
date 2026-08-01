@@ -4,30 +4,36 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/surface">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingBottom="200dp">
+        android:paddingBottom="210dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Toolbar.Dark"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            app:title="Potential POS"
-            app:titleTextColor="?attr/colorOnPrimary" />
+            app:subtitleTextColor="#99FFFFFF"
+            app:title="New sale">
+
+            <include
+                android:id="@+id/userChip"
+                layout="@layout/view_user_chip" />
+        </com.google.android.material.appbar.MaterialToolbar>
 
         <TextView
             android:id="@+id/emptyCart"
+            style="@style/Text.Numeric.Small"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:alpha="0.5"
             android:gravity="center"
-            android:text="Tap an item to start"
+            android:text="Scan or tap an item to begin"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -35,20 +41,24 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:clipToPadding="false" />
+            android:clipToPadding="false"
+            android:paddingTop="4dp" />
 
         <View
+            style="@style/Divider"
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:alpha="0.2"
-            android:background="?attr/colorOnSurface" />
+            android:layout_height="1dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:paddingStart="18dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -57,31 +67,28 @@
                 android:orientation="vertical">
 
                 <TextView
+                    style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:alpha="0.6"
-                    android:text="Total"
-                    android:textSize="13sp" />
+                    android:text="Total" />
 
                 <TextView
                     android:id="@+id/totalAmount"
+                    style="@style/Text.Numeric.Total"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="0 Ks"
-                    android:textSize="26sp"
-                    android:textStyle="bold"
                     tools:text="1,400 Ks" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCharge"
+                style="@style/Button.Primary"
                 android:layout_width="wrap_content"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:enabled="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:minWidth="140dp"
                 android:text="Charge"
-                android:textSize="16sp"
                 tools:text="Charge 1,400" />
         </LinearLayout>
     </LinearLayout>
@@ -90,42 +97,71 @@
         android:id="@+id/bottomSheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        android:elevation="8dp"
+        android:background="@drawable/bg_sheet_top"
+        android:elevation="12dp"
         android:orientation="vertical"
         app:behavior_hideable="false"
-        app:behavior_peekHeight="200dp"
+        app:behavior_peekHeight="210dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
         <View
-            android:layout_width="36dp"
+            android:layout_width="40dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:alpha="0.3"
-            android:background="?attr/colorOnSurface" />
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@color/hairline" />
 
-        <EditText
-            android:id="@+id/searchBox"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="46dp"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:layout_marginBottom="8dp"
-            android:hint="Search products"
-            android:imeOptions="actionSearch"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLines="1" />
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_stepper"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Search"
+                android:src="@drawable/ic_search" />
+
+            <EditText
+                android:id="@+id/searchBox"
+                style="@style/Text.Body"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Search or scan"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColorHint="@color/ink_faint"
+                android:textSize="15sp" />
+            <ImageButton
+                android:id="@+id/btnScan"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Scan barcode"
+                android:padding="5dp"
+                android:src="@drawable/ic_scan" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/quickKeyGrid"
             android:layout_width="match_parent"
-            android:layout_height="420dp"
+            android:layout_height="440dp"
             android:clipToPadding="false"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="12dp" />
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
