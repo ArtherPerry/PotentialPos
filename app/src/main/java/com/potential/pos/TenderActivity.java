@@ -1,0 +1,153 @@
+package com.potential.pos;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.tabs.TabLayout;
+import com.potential.pos.databinding.ActivityTenderBinding;
+import com.potential.pos.money.CashRounding;
+import com.potential.pos.money.Kyat;
+import com.potential.pos.money.RoundingMode;
+
+public class TenderActivity extends AppCompatActivity {
+
+    public static final String EXTRA_SUBTOTAL = "subtotal";
+    public static final String EXTRA_METHOD = "method";
+    public static final String EXTRA_PAID = "paid";
+    public static final String EXTRA_CHANGE = "change";
+
+    /** Hardcoded for the prototype. Becomes a setting in Phase 1. */
+    private static final RoundingMode ROUNDING = RoundingMode.NEAREST_50;
+
+    private ActivityTenderBinding b;
+
+    private long subtotal;
+    private boolean cashSelected = true;
+    private long tendered;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        b = ActivityTenderBinding.inflate(getLayoutInflater());
+        setContentView(b.getRoot());
+
+        subtotal = getIntent().getLongExtra(EXTRA_SUBTOTAL, 0);
+
+        b.toolbar.setNavigationOnClickListener(v -> finish());
+
+        b.tenderTabs.addTab(b.tenderTabs.newTab().setText("Cash"));
+        b.tenderTabs.addTab(b.tenderTabs.newTab().setText("KPay / QR"));
+        b.tenderTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                cashSelected = tab.getPosition() == 0;
+                tendered = 0;
+                b.tenderedInput.setText("");
+                refresh();
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
+
+        b.btnExact.setOnClickListener(v -> setTendered(amountDue()));
+        b.btnNote500.setOnClickListener(v -> setTendered(tendered + 500));
+        b.btnNote1000.setOnClickListener(v -> setTendered(tendered + 1000));
+        b.btnNote5000.setOnClickListener(v -> setTendered(tendered + 5000));
+        b.btnNote10000.setOnClickListener(v -> setTendered(tendered + 10000));
+        b.btnClearTendered.setOnClickListener(v -> setTendered(0));
+
+        b.tenderedInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int c, int d) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int c, int d) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String text = s.toString();
+                long parsed;
+                try {
+                    parsed = text.trim().isEmpty() ? 0 : Kyat.parse(text);
+                } catch (IllegalArgumentException e) {
+                    parsed = 0;
+                }
+                tendered = parsed;
+                refresh();
+            }
+        });
+
+        b.btnConfirm.setOnClickListener(v -> confirm());
+
+        refresh();
+    }
+
+    /**
+     * Rounding applies to cash only. A digital payment can be any exact amount,
+     * so rounding it would discard money for no reason.
+     */
+    private long amountDue() {
+        return cashSelected ? CashRounding.round(subtotal, ROUNDING) : subtotal;
+    }
+
+    private long roundingAdjustment() {
+        return cashSelected ? CashRounding.adjustment(subtotal, ROUNDING) : 0;
+    }
+
+    private void setTendered(long value) {
+        tendered = Math.max(0, value);
+        b.tenderedInput.setText(tendered == 0 ? "" : Kyat.format(tendered));
+        b.tenderedInput.setSelection(b.tenderedInput.getText().length());
+    }
+
+    private void refresh() {
+        long due = amountDue();
+        b.amountDue.setText(Kyat.formatWithSymbol(due));
+
+        long adjustment = roundingAdjustment();
+        if (adjustment == 0) {
+            b.roundingRow.setVisibility(View.GONE);
+        } else {
+            b.roundingRow.setVisibility(View.VISIBLE);
+            b.roundingAmount.setText(
+                    (adjustment > 0 ? "+" : "") + Kyat.format(adjustment));
+        }
+
+        b.cashPanel.setVisibility(cashSelected ? View.VISIBLE : View.GONE);
+        b.digitalPanel.setVisibility(cashSelected ? View.GONE : View.VISIBLE);
+
+        if (cashSelected) {
+            long change = tendered - due;
+            b.changeLabel.setText(change < 0 ? "Short by" : "Change");
+            b.changeAmount.setText(Kyat.formatWithSymbol(Math.abs(change)));
+            b.btnConfirm.setEnabled(tendered >= due && due > 0);
+        } else {
+            b.changeLabel.setText("Change");
+            b.changeAmount.setText(Kyat.formatWithSymbol(0));
+            b.btnConfirm.setEnabled(due > 0);
+        }
+    }
+
+    private void confirm() {
+        long due = amountDue();
+        Intent result = new Intent();
+        result.putExtra(EXTRA_METHOD, cashSelected ? "CASH" : "KPAY");
+        result.putExtra(EXTRA_PAID, due);
+        result.putExtra(EXTRA_CHANGE, cashSelected ? tendered - due : 0);
+        setResult(RESULT_OK, result);
+        finish();
+    }
+}

@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Potential"
 include(":app")
+include(":core-money")

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.potential.pos.money.KyatTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-08-01T06:24:26.317Z" hostname="Sithus-MacBook-Air.local" time="0.005">
+  <properties/>
+  <testcase name="usesArabicDigitsRegardlessOfDefaultLocale" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <testcase name="formatsNegativeAmounts" classname="com.potential.pos.money.KyatTest" time="0.001"/>
+  <testcase name="rejectsEmpty" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <testcase name="formatAndParseRoundTrip" classname="com.potential.pos.money.KyatTest" time="0.003"/>
+  <testcase name="parsesPlainAndFormattedInput" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <testcase name="formatsWithSymbol" classname="com.potential.pos.money.KyatTest" time="0.001"/>
+  <testcase name="rejectsFractionalAmounts" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <testcase name="rejectsGarbage" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <testcase name="formatsThousandsSeparators" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <testcase name="rejectsNull" classname="com.potential.pos.money.KyatTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
