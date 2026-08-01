@@ -40,8 +40,13 @@ public class HubActivity extends AppCompatActivity {
         b.btnInventory.setOnClickListener(v ->
                 startActivity(new Intent(this, ProductListActivity.class)));
 
+        b.btnInventory.setOnClickListener(v ->
+                startActivity(new Intent(this, InventoryActivity.class)));
+
         b.btnReports.setOnClickListener(v ->
-                startActivity(new Intent(this, ProductListActivity.class)));
+                com.google.android.material.snackbar.Snackbar.make(b.getRoot(),
+                        "Reports need recorded sales — coming after the database",
+                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show());
 
         com.potential.pos.ui.AccountSheet.attach(this, b.userChip.getRoot(), null);
         b.toolbar.setOnMenuItemClickListener(item -> {

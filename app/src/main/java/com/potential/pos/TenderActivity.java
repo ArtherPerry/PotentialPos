@@ -89,6 +89,11 @@ public class TenderActivity extends AppCompatActivity {
                 refresh();
             }
         });
+        b.btnShowQr.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent(this, QrDisplayActivity.class);
+            intent.putExtra(QrDisplayActivity.EXTRA_AMOUNT, amountDue());
+            startActivity(intent);
+        });
 
         b.btnConfirm.setOnClickListener(v -> confirm());
 
@@ -138,6 +143,9 @@ public class TenderActivity extends AppCompatActivity {
                     this, short_ ? R.color.danger : R.color.ink));
             b.btnConfirm.setEnabled(tendered >= due && due > 0);
         } else {
+            boolean hasQr = com.potential.pos.data.ShopQr.isConfigured(this);
+            b.btnShowQr.setVisibility(hasQr ? View.VISIBLE : View.GONE);
+            b.qrMissingHint.setVisibility(hasQr ? View.GONE : View.VISIBLE);
             b.changeLabel.setText("Change");
             b.changeAmount.setText(Kyat.formatWithSymbol(0));
             b.changeAmount.setTextColor(androidx.core.content.ContextCompat.getColor(

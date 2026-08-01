@@ -27,6 +27,7 @@
         <activity android:name=".ProductListActivity" />
         <activity android:name=".ProductEditActivity" />
         <activity android:name=".ScanActivity" />
+        <activity android:name=".InventoryActivity" />
     </application>
 
 </manifest>

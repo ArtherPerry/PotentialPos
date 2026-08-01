@@ -1,0 +1,98 @@
+package com.potential.pos;
+
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.potential.pos.data.ShopQr;
+import com.potential.pos.databinding.ActivityQrSetupBinding;
+
+public class QrSetupActivity extends AppCompatActivity {
+
+    private ActivityQrSetupBinding b;
+    private ActivityResultLauncher<PickVisualMediaRequest> picker;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        b = ActivityQrSetupBinding.inflate(getLayoutInflater());
+        setContentView(b.getRoot());
+
+        getWindow().setStatusBarColor(
+                androidx.core.content.ContextCompat.getColor(this, R.color.chrome));
+
+        b.toolbar.setNavigationOnClickListener(v -> finish());
+
+        // Photo Picker needs no storage permission on any Android version.
+        picker = registerForActivityResult(
+                new ActivityResultContracts.PickVisualMedia(),
+                uri -> {
+                    if (uri != null) {
+                        onImagePicked(uri);
+                    }
+                });
+
+        b.btnPick.setOnClickListener(v -> picker.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build()));
+
+        b.btnRemove.setOnClickListener(v -> confirmRemove());
+
+        b.inputLabel.setText(ShopQr.label(this));
+
+        refresh();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        String label = b.inputLabel.getText().toString().trim();
+        ShopQr.setLabel(this, label.isEmpty() ? "Shop QR" : label);
+    }
+
+    private void onImagePicked(Uri uri) {
+        if (ShopQr.save(this, uri)) {
+            Snackbar.make(b.getRoot(), "QR saved", Snackbar.LENGTH_SHORT).show();
+            refresh();
+        } else {
+            Snackbar.make(b.getRoot(), "Could not read that image",
+                    Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    private void confirmRemove() {
+        new AlertDialog.Builder(this)
+                .setTitle("Remove QR?")
+                .setMessage("Cashiers will no longer be able to show a payment code.")
+                .setPositiveButton("Remove", (d, w) -> {
+                    ShopQr.clear(this);
+                    b.inputLabel.setText("Shop QR");
+                    refresh();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void refresh() {
+        boolean configured = ShopQr.isConfigured(this);
+        b.btnRemove.setVisibility(configured ? View.VISIBLE : View.GONE);
+        b.emptyHint.setVisibility(configured ? View.GONE : View.VISIBLE);
+        b.btnPick.setText(configured ? "Replace image" : "Choose image");
+
+        if (configured) {
+            b.qrPreview.setImageBitmap(BitmapFactory.decodeFile(
+                    ShopQr.imageFile(this).getAbsolutePath()));
+        } else {
+            b.qrPreview.setImageDrawable(null);
+        }
+    }
+}

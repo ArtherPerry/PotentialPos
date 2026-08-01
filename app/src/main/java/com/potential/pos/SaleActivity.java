@@ -101,6 +101,10 @@ public class SaleActivity extends AppCompatActivity {
             intent.putExtra(TenderActivity.EXTRA_SUBTOTAL, subtotal());
             tenderLauncher.launch(intent);
         });
+        if (com.potential.pos.data.Session.isOwner()) {
+            b.toolbar.setNavigationIcon(R.drawable.ic_back);
+            b.toolbar.setNavigationOnClickListener(v -> finish());
+        }
 
         com.potential.pos.ui.AccountSheet.attach(this, b.userChip.getRoot(), proceed -> {
             if (cart.isEmpty()) {
