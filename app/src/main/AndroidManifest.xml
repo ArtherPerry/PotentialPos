@@ -12,6 +12,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Potential">
         <activity android:name=".TenderActivity" />
+        <activity android:name=".ProductListActivity" />
+        <activity android:name=".ProductEditActivity" />
         <activity
             android:name=".SaleActivity"
             android:exported="true">

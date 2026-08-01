@@ -1,16 +1,19 @@
 package com.potential.pos;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.potential.pos.data.FakeCatalog;
+import com.potential.pos.data.CatalogStore;
 import com.potential.pos.databinding.ActivitySaleBinding;
 import com.potential.pos.model.CartLine;
 import com.potential.pos.model.Product;
@@ -18,9 +21,9 @@ import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
 import com.potential.pos.money.RoundingMode;
-import android.content.Intent;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
+import com.potential.pos.ui.CartAdapter;
+import com.potential.pos.ui.QuickKeyAdapter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,16 +33,12 @@ public class SaleActivity extends AppCompatActivity {
     /** Hardcoded for the prototype. Becomes a setting in Phase 1. */
     private static final RoundingMode ROUNDING = RoundingMode.NEAREST_50;
 
-    private ActivityResultLauncher<Intent> tenderLauncher;
-
     private ActivitySaleBinding b;
     private final List<CartLine> cart = new ArrayList<>();
-    private CartAdapterHolder holder;
 
-    private static class CartAdapterHolder {
-        com.potential.pos.ui.CartAdapter cart;
-        com.potential.pos.ui.QuickKeyAdapter grid;
-    }
+    private CartAdapter cartAdapter;
+    private QuickKeyAdapter gridAdapter;
+    private ActivityResultLauncher<Intent> tenderLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,16 +46,14 @@ public class SaleActivity extends AppCompatActivity {
         b = ActivitySaleBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        holder = new CartAdapterHolder();
-
-        holder.cart = new com.potential.pos.ui.CartAdapter(cart, this::changeQty);
+        cartAdapter = new CartAdapter(cart, this::changeQty);
         b.cartList.setLayoutManager(new LinearLayoutManager(this));
-        b.cartList.setAdapter(holder.cart);
+        b.cartList.setAdapter(cartAdapter);
 
-        holder.grid = new com.potential.pos.ui.QuickKeyAdapter(this::addToCart);
+        gridAdapter = new QuickKeyAdapter(this::addToCart);
         b.quickKeyGrid.setLayoutManager(new GridLayoutManager(this, 3));
-        b.quickKeyGrid.setAdapter(holder.grid);
-        holder.grid.submit(FakeCatalog.products());
+        b.quickKeyGrid.setAdapter(gridAdapter);
+        gridAdapter.submit(CatalogStore.active());
 
         b.searchBox.addTextChangedListener(new TextWatcher() {
             @Override
@@ -91,32 +88,51 @@ public class SaleActivity extends AppCompatActivity {
                     Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG).show();
 
                     cart.clear();
-                    holder.cart.notifyDataSetChanged();
+                    cartAdapter.notifyDataSetChanged();
                     refresh();
                 });
+
         b.btnCharge.setOnClickListener(v -> {
             Intent intent = new Intent(this, TenderActivity.class);
             intent.putExtra(TenderActivity.EXTRA_SUBTOTAL, subtotal());
             tenderLauncher.launch(intent);
         });
 
+        b.toolbar.inflateMenu(R.menu.menu_sale);
+        b.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_products) {
+                startActivity(new Intent(this, ProductListActivity.class));
+                return true;
+            }
+            return false;
+        });
+
         refresh();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        filter(b.searchBox.getText().toString());
     }
 
     private void filter(String query) {
         String q = query.trim().toLowerCase(Locale.ROOT);
-        List<Product> all = FakeCatalog.products();
+        List<Product> all = CatalogStore.active();
         if (q.isEmpty()) {
-            holder.grid.submit(all);
+            gridAdapter.submit(all);
             return;
         }
         List<Product> matches = new ArrayList<>();
         for (Product p : all) {
-            if (p.name.toLowerCase(Locale.ROOT).contains(q)) {
+            boolean nameHit = p.name.toLowerCase(Locale.ROOT).contains(q);
+            boolean codeHit = p.barcode != null
+                    && p.barcode.toLowerCase(Locale.ROOT).contains(q);
+            if (nameHit || codeHit) {
                 matches.add(p);
             }
         }
-        holder.grid.submit(matches);
+        gridAdapter.submit(matches);
     }
 
     private void addToCart(Product product) {
@@ -124,13 +140,13 @@ public class SaleActivity extends AppCompatActivity {
             CartLine line = cart.get(i);
             if (line.product.id == product.id) {
                 line.qtyMilli += Qty.ONE;
-                holder.cart.notifyItemChanged(i);
+                cartAdapter.notifyItemChanged(i);
                 refresh();
                 return;
             }
         }
         cart.add(new CartLine(product, Qty.ONE));
-        holder.cart.notifyItemInserted(cart.size() - 1);
+        cartAdapter.notifyItemInserted(cart.size() - 1);
         b.cartList.scrollToPosition(cart.size() - 1);
         refresh();
     }
@@ -143,9 +159,9 @@ public class SaleActivity extends AppCompatActivity {
         line.qtyMilli += deltaMilli;
         if (line.qtyMilli <= 0) {
             cart.remove(index);
-            holder.cart.notifyItemRemoved(index);
+            cartAdapter.notifyItemRemoved(index);
         } else {
-            holder.cart.notifyItemChanged(index);
+            cartAdapter.notifyItemChanged(index);
         }
         refresh();
     }
