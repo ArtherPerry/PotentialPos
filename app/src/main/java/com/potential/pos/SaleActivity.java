@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.CatalogStore;
+import com.potential.pos.data.PosSettings;
 import com.potential.pos.databinding.ActivitySaleBinding;
 import com.potential.pos.model.CartLine;
 import com.potential.pos.model.Product;
@@ -41,6 +42,8 @@ public class SaleActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> tenderLauncher;
 
     private ActivityResultLauncher<Intent> scanLauncher;
+
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +84,7 @@ public class SaleActivity extends AppCompatActivity {
                         return;
                     }
                     Intent data = result.getData();
+                    String reference = data.getStringExtra(TenderActivity.EXTRA_REFERENCE);
                     String method = data.getStringExtra(TenderActivity.EXTRA_METHOD);
                     long paid = data.getLongExtra(TenderActivity.EXTRA_PAID, 0);
                     long change = data.getLongExtra(TenderActivity.EXTRA_CHANGE, 0);
@@ -88,6 +92,9 @@ public class SaleActivity extends AppCompatActivity {
                     String message = "Paid " + Kyat.formatWithSymbol(paid) + " by " + method;
                     if (change > 0) {
                         message += " — change " + Kyat.formatWithSymbol(change);
+                    }
+                    if (reference != null && !reference.isEmpty()) {
+                        message += " · ref " + reference;
                     }
                     Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG).show();
 
@@ -195,7 +202,7 @@ public class SaleActivity extends AppCompatActivity {
     }
 
     private long roundedTotal() {
-        return CashRounding.round(subtotal(), ROUNDING);
+        return CashRounding.round(subtotal(), PosSettings.CASH_ROUNDING);
     }
 
     private void refresh() {

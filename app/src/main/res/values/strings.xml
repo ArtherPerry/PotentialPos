@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Potential</string>
+    <string name="reports_not_ready">Reports need recorded sales — coming after the database</string>
 </resources>

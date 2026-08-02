@@ -28,6 +28,8 @@
         <activity android:name=".ProductEditActivity" />
         <activity android:name=".ScanActivity" />
         <activity android:name=".InventoryActivity" />
+        <activity android:name=".QrSetupActivity" />
+        <activity android:name=".QrDisplayActivity" />
     </application>
 
 </manifest>

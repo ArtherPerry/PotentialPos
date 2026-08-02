@@ -9,6 +9,7 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.tabs.TabLayout;
+import com.potential.pos.data.PosSettings;
 import com.potential.pos.databinding.ActivityTenderBinding;
 import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
@@ -23,6 +24,8 @@ public class TenderActivity extends AppCompatActivity {
 
     /** Hardcoded for the prototype. Becomes a setting in Phase 1. */
     private static final RoundingMode ROUNDING = RoundingMode.NEAREST_50;
+
+    public static final String EXTRA_REFERENCE = "reference";
 
     private ActivityTenderBinding b;
 
@@ -105,11 +108,15 @@ public class TenderActivity extends AppCompatActivity {
      * so rounding it would discard money for no reason.
      */
     private long amountDue() {
-        return cashSelected ? CashRounding.round(subtotal, ROUNDING) : subtotal;
+        return cashSelected
+                ? CashRounding.round(subtotal, PosSettings.CASH_ROUNDING)
+                : subtotal;
     }
 
     private long roundingAdjustment() {
-        return cashSelected ? CashRounding.adjustment(subtotal, ROUNDING) : 0;
+        return cashSelected
+                ? CashRounding.adjustment(subtotal, PosSettings.CASH_ROUNDING)
+                : 0;
     }
 
     private void setTendered(long value) {
@@ -156,10 +163,14 @@ public class TenderActivity extends AppCompatActivity {
 
     private void confirm() {
         long due = amountDue();
+        String reference = b.referenceInput.getText() == null
+                ? "" : b.referenceInput.getText().toString().trim();
+
         Intent result = new Intent();
         result.putExtra(EXTRA_METHOD, cashSelected ? "CASH" : "KPAY");
         result.putExtra(EXTRA_PAID, due);
         result.putExtra(EXTRA_CHANGE, cashSelected ? tendered - due : 0);
+        result.putExtra(EXTRA_REFERENCE, cashSelected ? "" : reference);
         setResult(RESULT_OK, result);
         finish();
     }
