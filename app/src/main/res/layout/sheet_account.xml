@@ -89,7 +89,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sign out"
+                android:text="@string/account_sign_out_title"
                 android:textColor="@color/danger"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -97,7 +97,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="End your session on this device"
+                android:text="@string/account_sign_out_subtitle"
                 android:textColor="@color/ink_soft"
                 android:textSize="13sp" />
         </LinearLayout>

@@ -65,10 +65,10 @@ public final class AccountSheet {
     /** Standard confirm dialog. Never sign out silently — it destroys work. */
     public static void confirmThen(Activity activity, String message, Runnable proceed) {
         new AlertDialog.Builder(activity)
-                .setTitle("Sign out?")
+                .setTitle(R.string.account_sign_out_dialog_title)
                 .setMessage(message)
-                .setPositiveButton("Sign out", (d, w) -> proceed.run())
-                .setNegativeButton("Stay signed in", null)
+                .setPositiveButton(R.string.account_sign_out_confirm, (d, w) -> proceed.run())
+                .setNegativeButton(R.string.account_stay_signed_in, null)
                 .show();
     }
 

@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingBottom="210dp">
+        android:paddingBottom="@dimen/sale_sheet_peek_height">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:subtitleTextColor="#99FFFFFF"
-            app:title="New sale">
+            app:title="@string/sale_title">
 
             <include
                 android:id="@+id/userChip"
@@ -33,7 +33,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Scan or tap an item to begin"
+            android:text="@string/sale_empty_cart"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -70,14 +70,14 @@
                     style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Total" />
+                    android:text="@string/sale_total_label" />
 
                 <TextView
                     android:id="@+id/totalAmount"
                     style="@style/Text.Numeric.Total"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0 Ks"
+                    android:text="@string/zero_amount_placeholder"
                     tools:text="1,400 Ks" />
             </LinearLayout>
 
@@ -88,7 +88,7 @@
                 android:layout_height="58dp"
                 android:enabled="false"
                 android:minWidth="140dp"
-                android:text="Charge"
+                android:text="@string/sale_charge"
                 tools:text="Charge 1,400" />
         </LinearLayout>
     </LinearLayout>
@@ -101,7 +101,7 @@
         android:elevation="12dp"
         android:orientation="vertical"
         app:behavior_hideable="false"
-        app:behavior_peekHeight="210dp"
+        app:behavior_peekHeight="@dimen/sale_sheet_peek_height"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
         <View
@@ -127,7 +127,7 @@
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:contentDescription="Search"
+                android:contentDescription="@string/search_icon_cd"
                 android:src="@drawable/ic_search" />
 
             <EditText
@@ -138,7 +138,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Search or scan"
+                android:hint="@string/sale_search_hint"
                 android:imeOptions="actionSearch"
                 android:importantForAutofill="no"
                 android:inputType="text"
@@ -150,7 +150,7 @@
                 android:layout_width="34dp"
                 android:layout_height="34dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Scan barcode"
+                android:contentDescription="@string/sale_scan_cd"
                 android:padding="5dp"
                 android:src="@drawable/ic_scan" />
         </LinearLayout>
@@ -158,7 +158,7 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/quickKeyGrid"
             android:layout_width="match_parent"
-            android:layout_height="440dp"
+            android:layout_height="@dimen/quick_key_grid_height"
             android:clipToPadding="false"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"

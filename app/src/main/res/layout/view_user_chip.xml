@@ -33,7 +33,7 @@
         android:maxWidth="110dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/on_accent"
         android:textSize="14sp"
         tools:text="Sithu" />
 </LinearLayout>

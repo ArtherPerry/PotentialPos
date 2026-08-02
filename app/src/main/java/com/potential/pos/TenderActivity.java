@@ -43,8 +43,8 @@ public class TenderActivity extends AppCompatActivity {
 
         b.toolbar.setNavigationOnClickListener(v -> finish());
 
-        b.tenderTabs.addTab(b.tenderTabs.newTab().setText("Cash"));
-        b.tenderTabs.addTab(b.tenderTabs.newTab().setText("KPay / QR"));
+        b.tenderTabs.addTab(b.tenderTabs.newTab().setText(R.string.tender_tab_cash));
+        b.tenderTabs.addTab(b.tenderTabs.newTab().setText(R.string.tender_tab_kpay));
         b.tenderTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
@@ -64,10 +64,10 @@ public class TenderActivity extends AppCompatActivity {
         });
 
         b.btnExact.setOnClickListener(v -> setTendered(amountDue()));
-        b.btnNote500.setOnClickListener(v -> setTendered(tendered + 500));
-        b.btnNote1000.setOnClickListener(v -> setTendered(tendered + 1000));
-        b.btnNote5000.setOnClickListener(v -> setTendered(tendered + 5000));
-        b.btnNote10000.setOnClickListener(v -> setTendered(tendered + 10000));
+        b.btnNote500.setOnClickListener(v -> setTendered(tendered + PosSettings.NOTE_500));
+        b.btnNote1000.setOnClickListener(v -> setTendered(tendered + PosSettings.NOTE_1000));
+        b.btnNote5000.setOnClickListener(v -> setTendered(tendered + PosSettings.NOTE_5000));
+        b.btnNote10000.setOnClickListener(v -> setTendered(tendered + PosSettings.NOTE_10000));
         b.btnClearTendered.setOnClickListener(v -> setTendered(0));
 
         b.tenderedInput.addTextChangedListener(new TextWatcher() {
@@ -144,7 +144,7 @@ public class TenderActivity extends AppCompatActivity {
         if (cashSelected) {
             long change = tendered - due;
             boolean short_ = change < 0;
-            b.changeLabel.setText(short_ ? "Short by" : "Change");
+            b.changeLabel.setText(short_ ? R.string.tender_short_by : R.string.tender_change_label);
             b.changeAmount.setText(Kyat.formatWithSymbol(Math.abs(change)));
             b.changeAmount.setTextColor(androidx.core.content.ContextCompat.getColor(
                     this, short_ ? R.color.danger : R.color.ink));
@@ -153,7 +153,7 @@ public class TenderActivity extends AppCompatActivity {
             boolean hasQr = com.potential.pos.data.ShopQr.isConfigured(this);
             b.btnShowQr.setVisibility(hasQr ? View.VISIBLE : View.GONE);
             b.qrMissingHint.setVisibility(hasQr ? View.GONE : View.VISIBLE);
-            b.changeLabel.setText("Change");
+            b.changeLabel.setText(R.string.tender_change_label);
             b.changeAmount.setText(Kyat.formatWithSymbol(0));
             b.changeAmount.setTextColor(androidx.core.content.ContextCompat.getColor(
                     this, R.color.ink));

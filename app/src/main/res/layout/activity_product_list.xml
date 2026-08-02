@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_back"
-            app:title="Products" />
+            app:title="@string/product_list_title" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -32,7 +32,7 @@
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:contentDescription="Search"
+                android:contentDescription="@string/search_icon_cd"
                 android:src="@drawable/ic_search" />
 
             <EditText
@@ -43,7 +43,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Search name or barcode"
+                android:hint="@string/product_list_search_hint"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
@@ -58,7 +58,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="No products yet. Tap + to add one."
+            android:text="@string/product_list_empty"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -76,7 +76,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="18dp"
-        android:contentDescription="Add product"
+        android:contentDescription="@string/product_list_add_cd"
         android:src="@drawable/ic_plus"
         app:backgroundTint="@color/accent"
         app:tint="@color/on_accent" />

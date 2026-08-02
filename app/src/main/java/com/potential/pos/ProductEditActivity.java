@@ -26,7 +26,8 @@ public class ProductEditActivity extends AppCompatActivity {
         productId = getIntent().getLongExtra(EXTRA_PRODUCT_ID, 0);
 
         b.toolbar.setNavigationOnClickListener(v -> finish());
-        b.toolbar.setTitle(productId == 0 ? "New product" : "Edit product");
+        b.toolbar.setTitle(productId == 0
+                ? R.string.product_edit_title_new : R.string.product_edit_title_edit);
 
         if (productId != 0) {
             Product existing = CatalogStore.byId(productId);
@@ -45,7 +46,7 @@ public class ProductEditActivity extends AppCompatActivity {
     private void save() {
         String name = text(b.inputName.getText());
         if (name.isEmpty()) {
-            b.inputName.setError("Name is required");
+            b.inputName.setError(getString(R.string.product_name_required));
             b.inputName.requestFocus();
             return;
         }
@@ -54,12 +55,12 @@ public class ProductEditActivity extends AppCompatActivity {
         try {
             price = Kyat.parse(text(b.inputPrice.getText()));
         } catch (IllegalArgumentException e) {
-            b.inputPrice.setError("Enter a whole kyat amount");
+            b.inputPrice.setError(getString(R.string.product_price_invalid));
             b.inputPrice.requestFocus();
             return;
         }
         if (price < 0) {
-            b.inputPrice.setError("Price cannot be negative");
+            b.inputPrice.setError(getString(R.string.product_price_negative));
             b.inputPrice.requestFocus();
             return;
         }
@@ -68,7 +69,7 @@ public class ProductEditActivity extends AppCompatActivity {
         if (!barcode.isEmpty()) {
             Product clash = CatalogStore.byBarcode(barcode);
             if (clash != null && clash.id != productId) {
-                b.inputBarcode.setError("Already used by " + clash.name);
+                b.inputBarcode.setError(getString(R.string.product_barcode_taken, clash.name));
                 b.inputBarcode.requestFocus();
                 return;
             }
@@ -83,7 +84,7 @@ public class ProductEditActivity extends AppCompatActivity {
         product.archived = b.switchArchived.isChecked();
 
         CatalogStore.save(product);
-        Snackbar.make(b.getRoot(), "Saved", Snackbar.LENGTH_SHORT).show();
+        Snackbar.make(b.getRoot(), R.string.product_saved, Snackbar.LENGTH_SHORT).show();
         b.getRoot().postDelayed(this::finish, 400);
     }
 

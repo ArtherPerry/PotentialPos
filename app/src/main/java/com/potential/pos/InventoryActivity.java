@@ -36,17 +36,24 @@ public class InventoryActivity extends AppCompatActivity {
     private void buildMenu() {
         b.menuContainer.removeAllViews();
 
-        addRow("Products", "Names, prices, barcodes", null,
+        addRow(getString(R.string.product_list_title),
+                getString(R.string.inventory_products_subtitle), null,
                 new Intent(this, ProductListActivity.class));
 
-        addRow("Payment QR", "The code customers scan",
-                ShopQr.isConfigured(this) ? ShopQr.label(this) : "Not set",
+        addRow(getString(R.string.qr_setup_title),
+                getString(R.string.inventory_qr_subtitle),
+                ShopQr.isConfigured(this) ? ShopQr.label(this)
+                        : getString(R.string.inventory_qr_not_set),
                 new Intent(this, QrSetupActivity.class));
 
-        addComingSoon("Receiving", "Record a delivery");
-        addComingSoon("Stock adjustment", "Spoilage, damage, staff use");
-        addComingSoon("Stock count", "Count the shelf, fix the system");
-        addComingSoon("Suppliers", "Who you buy from");
+        addComingSoon(getString(R.string.inventory_receiving_title),
+                getString(R.string.inventory_receiving_subtitle));
+        addComingSoon(getString(R.string.inventory_stock_adjustment_title),
+                getString(R.string.inventory_stock_adjustment_subtitle));
+        addComingSoon(getString(R.string.inventory_stock_count_title),
+                getString(R.string.inventory_stock_count_subtitle));
+        addComingSoon(getString(R.string.inventory_suppliers_title),
+                getString(R.string.inventory_suppliers_subtitle));
     }
 
     private void addRow(String title, String subtitle, String badge, Intent destination) {
@@ -76,7 +83,7 @@ public class InventoryActivity extends AppCompatActivity {
         ((TextView) row.findViewById(R.id.menuSubtitle)).setText(subtitle);
 
         TextView badgeView = row.findViewById(R.id.menuBadge);
-        badgeView.setText("Soon");
+        badgeView.setText(R.string.inventory_coming_soon_badge);
         badgeView.setVisibility(View.VISIBLE);
 
         row.setAlpha(0.45f);

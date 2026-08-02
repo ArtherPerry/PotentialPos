@@ -1,4 +1,147 @@
 <resources>
     <string name="app_name">Potential</string>
     <string name="reports_not_ready">Reports need recorded sales — coming after the database</string>
+
+    <!-- Shared / generic actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="search_icon_cd">Search</string>
+
+    <!-- Hub -->
+    <string name="hub_signed_in_as">SIGNED IN AS</string>
+    <string name="hub_sale_title">Sale</string>
+    <string name="hub_sale_subtitle">Serve customers</string>
+    <string name="hub_inventory_subtitle">Products, receiving, stock</string>
+    <string name="hub_reports_title">Reports</string>
+    <string name="hub_reports_subtitle">Sales, stock, refunds</string>
+
+    <!-- Login -->
+    <string name="login_tagline">Everything your counter needs</string>
+    <string name="login_action">Log in</string>
+    <string name="login_subtitle">Sign in to start your shift</string>
+    <string name="login_username_label">Username</string>
+    <string name="login_username_hint">Enter your username</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_password_hint">Enter your password</string>
+    <string name="login_toggle_password_cd">Show password</string>
+    <string name="login_error_credentials">Username or password is incorrect</string>
+
+    <!-- Inventory hub -->
+    <string name="inventory_title">Inventory</string>
+    <string name="inventory_products_subtitle">Names, prices, barcodes</string>
+    <string name="inventory_qr_subtitle">The code customers scan</string>
+    <string name="inventory_qr_not_set">Not set</string>
+    <string name="inventory_receiving_title">Receiving</string>
+    <string name="inventory_receiving_subtitle">Record a delivery</string>
+    <string name="inventory_stock_adjustment_title">Stock adjustment</string>
+    <string name="inventory_stock_adjustment_subtitle">Spoilage, damage, staff use</string>
+    <string name="inventory_stock_count_title">Stock count</string>
+    <string name="inventory_stock_count_subtitle">Count the shelf, fix the system</string>
+    <string name="inventory_suppliers_title">Suppliers</string>
+    <string name="inventory_suppliers_subtitle">Who you buy from</string>
+    <string name="inventory_coming_soon_badge">Soon</string>
+
+    <!-- Product list -->
+    <string name="product_list_title">Products</string>
+    <string name="product_list_search_hint">Search name or barcode</string>
+    <string name="product_list_empty">No products yet. Tap + to add one.</string>
+    <string name="product_list_add_cd">Add product</string>
+
+    <!-- Product edit -->
+    <string name="product_edit_default_title">Product</string>
+    <string name="product_edit_title_new">New product</string>
+    <string name="product_edit_title_edit">Edit product</string>
+    <string name="product_name_hint">Name</string>
+    <string name="product_price_hint">Price (Ks)</string>
+    <string name="product_barcode_hint">Barcode (optional)</string>
+    <string name="product_unit_hint">Unit (optional)</string>
+    <string name="product_archived_label">Archived (hidden from sale screen)</string>
+    <string name="product_save">Save</string>
+    <string name="product_name_required">Name is required</string>
+    <string name="product_price_invalid">Enter a whole kyat amount</string>
+    <string name="product_price_negative">Price cannot be negative</string>
+    <string name="product_barcode_taken">Already used by %1$s</string>
+    <string name="product_saved">Saved</string>
+
+    <!-- QR display (customer-facing) -->
+    <string name="qr_display_image_cd">Payment QR code</string>
+    <string name="qr_display_instruction">Scan and enter the amount shown above</string>
+    <string name="qr_display_done">Done</string>
+
+    <!-- QR setup -->
+    <string name="qr_setup_title">Payment QR</string>
+    <string name="qr_setup_intro">Add your shop\'s payment QR. The cashier shows it to customers at checkout.</string>
+    <string name="qr_setup_preview_cd">Payment QR</string>
+    <string name="qr_setup_empty_hint">No QR added yet</string>
+    <string name="qr_setup_label_field">Label</string>
+    <string name="qr_setup_label_hint">KBZPay, MMQR, Wave…</string>
+    <string name="qr_setup_choose_image">Choose image</string>
+    <string name="qr_setup_replace_image">Replace image</string>
+    <string name="qr_setup_remove_button">Remove QR</string>
+    <string name="qr_setup_saved_message">QR saved</string>
+    <string name="qr_setup_read_error">Could not read that image</string>
+    <string name="qr_setup_remove_dialog_title">Remove QR?</string>
+    <string name="qr_setup_remove_dialog_message">Cashiers will no longer be able to show a payment code.</string>
+    <string name="qr_setup_remove_confirm">Remove</string>
+    <string name="qr_setup_default_label">Shop QR</string>
+
+    <!-- Sale -->
+    <string name="sale_title">New sale</string>
+    <string name="sale_empty_cart">Scan or tap an item to begin</string>
+    <string name="sale_total_label">Total</string>
+    <string name="zero_amount_placeholder">0 Ks</string>
+    <string name="sale_charge">Charge</string>
+    <string name="sale_charge_with_amount">Charge %1$s</string>
+    <string name="sale_search_hint">Search or scan</string>
+    <string name="sale_scan_cd">Scan barcode</string>
+    <string name="sale_paid_message">Paid %1$s by %2$s</string>
+    <string name="sale_change_suffix"> — change %1$s</string>
+    <string name="sale_reference_suffix"> · ref %1$s</string>
+    <string name="sale_barcode_not_found">No product with barcode %1$s — search by name</string>
+    <string name="sale_discard_warning">This sale has %1$d items that will be discarded.</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Scan</string>
+    <string name="scan_hint">Point at the barcode</string>
+    <string name="scan_permission_title">Camera access needed</string>
+    <string name="scan_permission_message">Allow camera access to scan barcodes, or enter the number by hand.</string>
+    <string name="scan_allow_camera">Allow camera</string>
+    <string name="scan_manual_entry">Enter number instead</string>
+    <string name="scan_manual_dialog_title">Enter barcode</string>
+    <string name="scan_manual_dialog_hint">Barcode number</string>
+    <string name="scan_manual_dialog_confirm">Find</string>
+
+    <!-- Tender -->
+    <string name="tender_title">Payment</string>
+    <string name="tender_amount_due_label">Amount due</string>
+    <string name="tender_cash_rounding_label">Cash rounding</string>
+    <string name="tender_tab_cash">Cash</string>
+    <string name="tender_tab_kpay">KPay / QR</string>
+    <string name="tender_cash_received_label">Cash received</string>
+    <string name="tender_amount_hint">0</string>
+    <string name="tender_exact_amount">Exact amount</string>
+    <string name="tender_note_500">500</string>
+    <string name="tender_note_1000">1,000</string>
+    <string name="tender_note_5000">5,000</string>
+    <string name="tender_note_10000">10,000</string>
+    <string name="tender_clear">Clear</string>
+    <string name="tender_before_confirm_title">Before you confirm</string>
+    <string name="tender_before_confirm_message">Show the shop QR code, then check the payment notification on your phone before tapping Confirm.</string>
+    <string name="tender_show_qr_button">Show QR to customer</string>
+    <string name="tender_qr_missing_hint">No QR saved. The owner can add one in settings.</string>
+    <string name="tender_reference_label">Reference number</string>
+    <string name="tender_reference_hint">Optional</string>
+    <string name="tender_change_label">Change</string>
+    <string name="tender_short_by">Short by</string>
+    <string name="tender_confirm_button">Confirm</string>
+
+    <!-- Account sheet -->
+    <string name="account_sign_out_title">Sign out</string>
+    <string name="account_sign_out_subtitle">End your session on this device</string>
+    <string name="account_sign_out_dialog_title">Sign out?</string>
+    <string name="account_sign_out_confirm">Sign out</string>
+    <string name="account_stay_signed_in">Stay signed in</string>
+
+    <!-- Cart line item -->
+    <string name="cart_reduce_qty_cd">Reduce quantity</string>
+    <string name="cart_increase_qty_cd">Increase quantity</string>
 </resources>

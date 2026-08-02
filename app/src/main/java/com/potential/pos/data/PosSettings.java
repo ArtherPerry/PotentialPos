@@ -15,6 +15,12 @@ public final class PosSettings {
     /** Cash rounding rule. Digital payments are never rounded. */
     public static final RoundingMode CASH_ROUNDING = RoundingMode.NEAREST_50;
 
+    /** Banknote denominations shown as quick-add buttons on the tender screen. */
+    public static final long NOTE_500 = 500;
+    public static final long NOTE_1000 = 1000;
+    public static final long NOTE_5000 = 5000;
+    public static final long NOTE_10000 = 10000;
+
     private PosSettings() {
     }
 }

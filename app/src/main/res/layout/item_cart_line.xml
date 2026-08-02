@@ -59,7 +59,7 @@
                 android:layout_width="44dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Reduce quantity"
+                android:contentDescription="@string/cart_reduce_qty_cd"
                 android:padding="10dp"
                 android:src="@drawable/ic_minus" />
 
@@ -78,7 +78,7 @@
                 android:layout_width="44dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Increase quantity"
+                android:contentDescription="@string/cart_increase_qty_cd"
                 android:padding="10dp"
                 android:src="@drawable/ic_plus" />
         </LinearLayout>

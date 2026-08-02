@@ -166,7 +166,7 @@ public class ScanActivity extends AppCompatActivity {
     private void promptManualEntry() {
         EditText input = new EditText(this);
         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        input.setHint("Barcode number");
+        input.setHint(R.string.scan_manual_dialog_hint);
 
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         android.widget.FrameLayout wrapper = new android.widget.FrameLayout(this);
@@ -174,15 +174,15 @@ public class ScanActivity extends AppCompatActivity {
         wrapper.addView(input);
 
         new AlertDialog.Builder(this)
-                .setTitle("Enter barcode")
+                .setTitle(R.string.scan_manual_dialog_title)
                 .setView(wrapper)
-                .setPositiveButton("Find", (d, w) -> {
+                .setPositiveButton(R.string.scan_manual_dialog_confirm, (d, w) -> {
                     String value = input.getText().toString().trim();
                     if (!value.isEmpty()) {
                         deliver(value);
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 

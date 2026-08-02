@@ -56,29 +56,29 @@ public class QrSetupActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         String label = b.inputLabel.getText().toString().trim();
-        ShopQr.setLabel(this, label.isEmpty() ? "Shop QR" : label);
+        ShopQr.setLabel(this, label.isEmpty() ? getString(R.string.qr_setup_default_label) : label);
     }
 
     private void onImagePicked(Uri uri) {
         if (ShopQr.save(this, uri)) {
-            Snackbar.make(b.getRoot(), "QR saved", Snackbar.LENGTH_SHORT).show();
+            Snackbar.make(b.getRoot(), R.string.qr_setup_saved_message, Snackbar.LENGTH_SHORT).show();
             refresh();
         } else {
-            Snackbar.make(b.getRoot(), "Could not read that image",
+            Snackbar.make(b.getRoot(), R.string.qr_setup_read_error,
                     Snackbar.LENGTH_LONG).show();
         }
     }
 
     private void confirmRemove() {
         new AlertDialog.Builder(this)
-                .setTitle("Remove QR?")
-                .setMessage("Cashiers will no longer be able to show a payment code.")
-                .setPositiveButton("Remove", (d, w) -> {
+                .setTitle(R.string.qr_setup_remove_dialog_title)
+                .setMessage(R.string.qr_setup_remove_dialog_message)
+                .setPositiveButton(R.string.qr_setup_remove_confirm, (d, w) -> {
                     ShopQr.clear(this);
-                    b.inputLabel.setText("Shop QR");
+                    b.inputLabel.setText(R.string.qr_setup_default_label);
                     refresh();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
@@ -86,7 +86,7 @@ public class QrSetupActivity extends AppCompatActivity {
         boolean configured = ShopQr.isConfigured(this);
         b.btnRemove.setVisibility(configured ? View.VISIBLE : View.GONE);
         b.emptyHint.setVisibility(configured ? View.GONE : View.VISIBLE);
-        b.btnPick.setText(configured ? "Replace image" : "Choose image");
+        b.btnPick.setText(configured ? R.string.qr_setup_replace_image : R.string.qr_setup_choose_image);
 
         if (configured) {
             b.qrPreview.setImageBitmap(BitmapFactory.decodeFile(

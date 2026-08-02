@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Hero banners -->
+    <dimen name="hero_height_login">300dp</dimen>
+    <dimen name="hero_height_hub">190dp</dimen>
+
+    <!-- Sale screen: the quick-key grid's fixed height, and the bottom
+         sheet's collapsed peek height, which must equal the cart list's
+         paddingBottom so the sheet never overlaps uncovered cart content. -->
+    <dimen name="quick_key_grid_height">440dp</dimen>
+    <dimen name="sale_sheet_peek_height">210dp</dimen>
+
+    <!-- Card corner radii -->
+    <dimen name="card_corner_radius">20dp</dimen>
+    <dimen name="card_corner_radius_small">18dp</dimen>
+
+    <!-- Stroke width for outlined cards -->
+    <dimen name="card_stroke_width">1dp</dimen>
+
+    <!-- Button corner radius used where it overrides the 12dp default in Button.Primary/Quiet -->
+    <dimen name="button_corner_radius_large">14dp</dimen>
+</resources>

@@ -58,7 +58,8 @@ public class SaleActivity extends AppCompatActivity {
         b.cartList.setAdapter(cartAdapter);
 
         gridAdapter = new QuickKeyAdapter(this::addToCart);
-        b.quickKeyGrid.setLayoutManager(new GridLayoutManager(this, 3));
+        int quickKeyColumns = getResources().getInteger(R.integer.quick_key_columns);
+        b.quickKeyGrid.setLayoutManager(new GridLayoutManager(this, quickKeyColumns));
         b.quickKeyGrid.setAdapter(gridAdapter);
         gridAdapter.submit(CatalogStore.active());
 
@@ -89,12 +90,14 @@ public class SaleActivity extends AppCompatActivity {
                     long paid = data.getLongExtra(TenderActivity.EXTRA_PAID, 0);
                     long change = data.getLongExtra(TenderActivity.EXTRA_CHANGE, 0);
 
-                    String message = "Paid " + Kyat.formatWithSymbol(paid) + " by " + method;
+                    String message = getString(R.string.sale_paid_message,
+                            Kyat.formatWithSymbol(paid), method);
                     if (change > 0) {
-                        message += " — change " + Kyat.formatWithSymbol(change);
+                        message += getString(R.string.sale_change_suffix,
+                                Kyat.formatWithSymbol(change));
                     }
                     if (reference != null && !reference.isEmpty()) {
-                        message += " · ref " + reference;
+                        message += getString(R.string.sale_reference_suffix, reference);
                     }
                     Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG).show();
 
@@ -118,7 +121,7 @@ public class SaleActivity extends AppCompatActivity {
                 return true;
             }
             com.potential.pos.ui.AccountSheet.confirmThen(this,
-                    "This sale has " + cart.size() + " items that will be discarded.",
+                    getString(R.string.sale_discard_warning, cart.size()),
                     proceed);
             return false;
         });
@@ -213,7 +216,8 @@ public class SaleActivity extends AppCompatActivity {
 
         long total = roundedTotal();
         b.totalAmount.setText(Kyat.formatWithSymbol(total));
-        b.btnCharge.setText(empty ? "Charge" : "Charge " + Kyat.format(total));
+        b.btnCharge.setText(empty ? getString(R.string.sale_charge)
+                : getString(R.string.sale_charge_with_amount, Kyat.format(total)));
     }
     /**
      * A scan that matches goes straight into the cart. A scan that doesn't is
@@ -232,7 +236,7 @@ public class SaleActivity extends AppCompatActivity {
         }
         b.searchBox.setText("");
         Snackbar.make(b.getRoot(),
-                "No product with barcode " + barcode + " — search by name",
+                getString(R.string.sale_barcode_not_found, barcode),
                 Snackbar.LENGTH_LONG).show();
         b.searchBox.requestFocus();
     }

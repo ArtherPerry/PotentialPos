@@ -56,7 +56,7 @@ public class LoginActivity extends AppCompatActivity {
         if (user == null) {
             // Deliberately vague: naming which field was wrong tells an
             // attacker which usernames exist.
-            b.errorMessage.setText("Username or password is incorrect");
+            b.errorMessage.setText(R.string.login_error_credentials);
             b.errorMessage.setVisibility(View.VISIBLE);
             b.inputPassword.setText("");
             return;

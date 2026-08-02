@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_close"
-        app:title="Payment QR" />
+        app:title="@string/qr_setup_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -29,7 +29,7 @@
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Add your shop's payment QR. The cashier shows it to customers at checkout."
+                android:text="@string/qr_setup_intro"
                 android:textSize="14sp" />
 
             <com.google.android.material.card.MaterialCardView
@@ -37,10 +37,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 app:cardBackgroundColor="@color/card"
-                app:cardCornerRadius="18dp"
+                app:cardCornerRadius="@dimen/card_corner_radius_small"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/hairline"
-                app:strokeWidth="1dp">
+                app:strokeWidth="@dimen/card_stroke_width">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -54,7 +54,7 @@
                         android:layout_width="220dp"
                         android:layout_height="220dp"
                         android:background="@color/surface"
-                        android:contentDescription="Payment QR"
+                        android:contentDescription="@string/qr_setup_preview_cd"
                         android:padding="8dp"
                         android:scaleType="fitCenter" />
 
@@ -64,7 +64,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="No QR added yet" />
+                        android:text="@string/qr_setup_empty_hint" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -74,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="8dp"
-                android:text="Label" />
+                android:text="@string/qr_setup_label_field" />
 
             <EditText
                 android:id="@+id/inputLabel"
@@ -82,7 +82,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:background="@drawable/bg_input_filled"
-                android:hint="KBZPay, MMQR, Wave…"
+                android:hint="@string/qr_setup_label_hint"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
@@ -96,8 +96,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="20dp"
-                android:text="Choose image"
-                app:cornerRadius="14dp" />
+                android:text="@string/qr_setup_choose_image"
+                app:cornerRadius="@dimen/button_corner_radius_large" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRemove"
@@ -105,7 +105,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Remove QR"
+                android:text="@string/qr_setup_remove_button"
                 android:textAllCaps="false"
                 android:textColor="@color/danger"
                 android:visibility="gone" />

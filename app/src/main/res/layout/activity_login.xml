@@ -14,7 +14,7 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="@dimen/hero_height_login"
             android:background="@drawable/bg_login_hero"
             android:clipChildren="true">
 
@@ -43,8 +43,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="-0.035"
-                    android:text="Potential"
-                    android:textColor="#FFFFFF"
+                    android:text="@string/app_name"
+                    android:textColor="@color/on_accent"
                     android:textSize="44sp"
                     android:textStyle="bold" />
 
@@ -54,8 +54,8 @@
                     android:layout_marginTop="6dp"
                     android:alpha="0.85"
                     android:letterSpacing="0.04"
-                    android:text="Everything your counter needs"
-                    android:textColor="#FFFFFF"
+                    android:text="@string/login_tagline"
+                    android:textColor="@color/on_accent"
                     android:textSize="15sp" />
             </LinearLayout>
         </FrameLayout>
@@ -81,7 +81,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="-0.02"
-                    android:text="Log in"
+                    android:text="@string/login_action"
                     android:textColor="@color/ink"
                     android:textSize="27sp"
                     android:textStyle="bold" />
@@ -91,7 +91,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="26dp"
-                    android:text="Sign in to start your shift"
+                    android:text="@string/login_subtitle"
                     android:textColor="@color/ink_soft"
                     android:textSize="14sp" />
 
@@ -100,14 +100,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="7dp"
-                    android:text="Username" />
+                    android:text="@string/login_username_label" />
 
                 <EditText
                     android:id="@+id/inputUsername"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_input_filled"
-                    android:hint="Enter your username"
+                    android:hint="@string/login_username_hint"
                     android:imeOptions="actionNext"
                     android:importantForAutofill="no"
                     android:inputType="text"
@@ -124,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
                     android:layout_marginBottom="7dp"
-                    android:text="Password" />
+                    android:text="@string/login_password_label" />
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -135,7 +135,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_input_filled"
-                        android:hint="Enter your password"
+                        android:hint="@string/login_password_hint"
                         android:imeOptions="actionDone"
                         android:importantForAutofill="no"
                         android:inputType="textPassword"
@@ -152,7 +152,7 @@
                         android:layout_height="match_parent"
                         android:layout_gravity="end"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Show password"
+                        android:contentDescription="@string/login_toggle_password_cd"
                         android:padding="14dp"
                         android:src="@drawable/ic_eye" />
                 </FrameLayout>
@@ -172,7 +172,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:layout_marginTop="28dp"
-                    android:text="Log in"
+                    android:text="@string/login_action"
                     app:cornerRadius="16dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_close"
-        app:title="Payment" />
+        app:title="@string/tender_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -40,7 +40,7 @@
                     style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Amount due" />
+                    android:text="@string/tender_amount_due_label" />
 
                 <TextView
                     android:id="@+id/amountDue"
@@ -68,7 +68,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Cash rounding"
+                        android:text="@string/tender_cash_rounding_label"
                         android:textColor="@color/amber"
                         android:textSize="13sp" />
 
@@ -110,7 +110,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Cash received" />
+                    android:text="@string/tender_cash_received_label" />
 
                 <EditText
                     android:id="@+id/tenderedInput"
@@ -119,7 +119,7 @@
                     android:layout_height="64dp"
                     android:background="@drawable/bg_input_filled"
                     android:gravity="center_vertical|end"
-                    android:hint="0"
+                    android:hint="@string/tender_amount_hint"
                     android:importantForAutofill="no"
                     android:inputType="number"
                     android:maxLines="1"
@@ -136,8 +136,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="14dp"
-                    android:text="Exact amount"
-                    app:cornerRadius="14dp" />
+                    android:text="@string/tender_exact_amount"
+                    app:cornerRadius="@dimen/button_corner_radius_large" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -154,8 +154,8 @@
                         android:layout_weight="1"
                         android:insetLeft="0dp"
                         android:insetRight="0dp"
-                        android:text="500"
-                        app:cornerRadius="14dp" />
+                        android:text="@string/tender_note_500"
+                        app:cornerRadius="@dimen/button_corner_radius_large" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNote1000"
@@ -166,8 +166,8 @@
                         android:layout_weight="1"
                         android:insetLeft="0dp"
                         android:insetRight="0dp"
-                        android:text="1,000"
-                        app:cornerRadius="14dp" />
+                        android:text="@string/tender_note_1000"
+                        app:cornerRadius="@dimen/button_corner_radius_large" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -185,8 +185,8 @@
                         android:layout_weight="1"
                         android:insetLeft="0dp"
                         android:insetRight="0dp"
-                        android:text="5,000"
-                        app:cornerRadius="14dp" />
+                        android:text="@string/tender_note_5000"
+                        app:cornerRadius="@dimen/button_corner_radius_large" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNote10000"
@@ -197,8 +197,8 @@
                         android:layout_weight="1"
                         android:insetLeft="0dp"
                         android:insetRight="0dp"
-                        android:text="10,000"
-                        app:cornerRadius="14dp" />
+                        android:text="@string/tender_note_10000"
+                        app:cornerRadius="@dimen/button_corner_radius_large" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -208,7 +208,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="16dp"
-                    android:text="Clear"
+                    android:text="@string/tender_clear"
                     android:textAllCaps="false"
                     android:textColor="@color/ink_soft" />
             </LinearLayout>
@@ -234,7 +234,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Before you confirm"
+                        android:text="@string/tender_before_confirm_title"
                         android:textColor="@color/amber"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -244,7 +244,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Show the shop QR code, then check the payment notification on your phone before tapping Confirm."
+                        android:text="@string/tender_before_confirm_message"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -254,8 +254,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
                     android:layout_marginTop="18dp"
-                    android:text="Show QR to customer"
-                    app:cornerRadius="14dp" />
+                    android:text="@string/tender_show_qr_button"
+                    app:cornerRadius="@dimen/button_corner_radius_large" />
 
                 <TextView
                     android:id="@+id/qrMissingHint"
@@ -263,7 +263,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="No QR saved. The owner can add one in settings."
+                    android:text="@string/tender_qr_missing_hint"
                     android:visibility="gone" />
 
                 <TextView
@@ -272,7 +272,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:layout_marginBottom="8dp"
-                    android:text="Reference number" />
+                    android:text="@string/tender_reference_label" />
 
                 <EditText
                     android:id="@+id/referenceInput"
@@ -280,7 +280,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_input_filled"
-                    android:hint="Optional"
+                    android:hint="@string/tender_reference_hint"
                     android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
@@ -319,14 +319,14 @@
                 style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Change" />
+                android:text="@string/tender_change_label" />
 
             <TextView
                 android:id="@+id/changeAmount"
                 style="@style/Text.Numeric.Total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0 Ks"
+                android:text="@string/zero_amount_placeholder"
                 tools:text="600 Ks" />
         </LinearLayout>
 
@@ -337,6 +337,6 @@
             android:layout_height="58dp"
             android:enabled="false"
             android:minWidth="150dp"
-            android:text="Confirm" />
+            android:text="@string/tender_confirm_button" />
     </LinearLayout>
 </LinearLayout>

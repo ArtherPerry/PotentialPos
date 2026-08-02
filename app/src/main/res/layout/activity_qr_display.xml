@@ -36,7 +36,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:contentDescription="Payment QR code"
+        android:contentDescription="@string/qr_display_image_cd"
         android:scaleType="fitCenter" />
 
     <TextView
@@ -44,7 +44,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:gravity="center"
-        android:text="Scan and enter the amount shown above"
+        android:text="@string/qr_display_instruction"
         android:textColor="#7C6D58"
         android:textSize="15sp" />
 
@@ -54,6 +54,6 @@
         android:layout_width="match_parent"
         android:layout_height="58dp"
         android:layout_marginTop="24dp"
-        android:text="Done"
-        app:cornerRadius="14dp" />
+        android:text="@string/qr_display_done"
+        app:cornerRadius="@dimen/button_corner_radius_large" />
 </LinearLayout>

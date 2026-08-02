@@ -27,7 +27,7 @@
         android:paddingEnd="32dp"
         android:shadowColor="#000000"
         android:shadowRadius="6"
-        android:text="Point at the barcode"
+        android:text="@string/scan_hint"
         android:textColor="#FFFFFF"
         android:textSize="15sp" />
 
@@ -37,7 +37,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="#66000000"
         app:navigationIcon="@drawable/ic_close"
-        app:title="Scan"
+        app:title="@string/scan_title"
         app:titleTextColor="#FFFFFF" />
 
     <LinearLayout
@@ -54,7 +54,7 @@
             style="@style/Text.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Camera access needed" />
+            android:text="@string/scan_permission_title" />
 
         <TextView
             style="@style/Text.Body"
@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Allow camera access to scan barcodes, or enter the number by hand." />
+            android:text="@string/scan_permission_message" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGrant"
@@ -70,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="24dp"
-            android:text="Allow camera" />
+            android:text="@string/scan_allow_camera" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
@@ -80,7 +80,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="32dp"
-        android:text="Enter number instead"
+        android:text="@string/scan_manual_entry"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         app:icon="@drawable/ic_keyboard"

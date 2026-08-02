@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_back"
-        app:title="Inventory" />
+        app:title="@string/inventory_title" />
 
     <ScrollView
         android:layout_width="match_parent"
