@@ -6,19 +6,38 @@ import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.potential.pos.data.dao.ProductDao;
+import com.potential.pos.data.dao.SaleDao;
 import com.potential.pos.data.dao.SettingDao;
+import com.potential.pos.data.dao.UserDao;
+import com.potential.pos.data.entity.ProductEntity;
+import com.potential.pos.data.entity.SaleEntity;
+import com.potential.pos.data.entity.SaleLineEntity;
+import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.data.entity.SettingEntity;
+import com.potential.pos.data.entity.UserEntity;
 
 import net.sqlcipher.database.SQLiteDatabase;
 import net.sqlcipher.database.SupportFactory;
 
 /**
  * SQLCipher-encrypted Room database. The passphrase comes from
- * {@link DatabaseKey} and is never hardcoded. Version 1, no destructive
- * migration fallback — a POS must never silently wipe its own data.
+ * {@link DatabaseKey} and is never hardcoded. No destructive migration
+ * fallback, ever — a POS must never silently wipe its own data.
  */
-@Database(entities = {SettingEntity.class}, version = 1, exportSchema = true)
+@Database(
+        entities = {
+                SettingEntity.class,
+                UserEntity.class,
+                ProductEntity.class,
+                SaleEntity.class,
+                SaleLineEntity.class,
+                SaleTenderEntity.class
+        },
+        version = 3,
+        exportSchema = true)
 public abstract class PotentialDatabase extends RoomDatabase {
 
     public static final String DB_NAME = "potential.db";
@@ -26,6 +45,144 @@ public abstract class PotentialDatabase extends RoomDatabase {
     private static volatile PotentialDatabase instance;
 
     public abstract SettingDao settingDao();
+
+    public abstract UserDao userDao();
+
+    public abstract ProductDao productDao();
+
+    public abstract SaleDao saleDao();
+
+    /** Adds the user, product, sale, sale_line and sale_tender tables. */
+    static final androidx.room.migration.Migration MIGRATION_1_2 =
+            new androidx.room.migration.Migration(1, 2) {
+                @Override
+                public void migrate(@NonNull SupportSQLiteDatabase db) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `user` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`username` TEXT NOT NULL, "
+                            + "`display_name` TEXT NOT NULL, "
+                            + "`role` TEXT NOT NULL, "
+                            + "`password_hash` TEXT NOT NULL, "
+                            + "`password_salt` TEXT NOT NULL, "
+                            + "`active` INTEGER NOT NULL, "
+                            + "`created_at` INTEGER NOT NULL)");
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS "
+                            + "`index_user_username` ON `user` (`username`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `product` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`name` TEXT NOT NULL, "
+                            + "`search_key` TEXT NOT NULL, "
+                            + "`sort_order` INTEGER NOT NULL, "
+                            + "`barcode` TEXT, "
+                            + "`unit_label` TEXT NOT NULL, "
+                            + "`price` INTEGER NOT NULL, "
+                            + "`tracks_expiry` INTEGER NOT NULL, "
+                            + "`reorder_level_milli` INTEGER NOT NULL, "
+                            + "`archived` INTEGER NOT NULL, "
+                            + "`created_at` INTEGER NOT NULL, "
+                            + "`updated_at` INTEGER NOT NULL)");
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS "
+                            + "`index_product_barcode` ON `product` (`barcode`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_product_search_key` ON `product` (`search_key`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_product_sort_order` ON `product` (`sort_order`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_product_archived` ON `product` (`archived`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sale` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`receipt_no` TEXT NOT NULL, "
+                            + "`status` TEXT NOT NULL, "
+                            + "`refunds_sale_id` INTEGER, "
+                            + "`user_id` INTEGER NOT NULL, "
+                            + "`completed_at` INTEGER NOT NULL, "
+                            + "`business_date` INTEGER NOT NULL, "
+                            + "`subtotal` INTEGER NOT NULL, "
+                            + "`rounding_adjustment` INTEGER NOT NULL, "
+                            + "`total` INTEGER NOT NULL, "
+                            + "`note` TEXT)");
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS "
+                            + "`index_sale_receipt_no` ON `sale` (`receipt_no`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_sale_business_date` ON `sale` (`business_date`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sale_line` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`sale_id` INTEGER NOT NULL, "
+                            + "`line_no` INTEGER NOT NULL, "
+                            + "`product_id` INTEGER NOT NULL, "
+                            + "`product_name_snapshot` TEXT NOT NULL, "
+                            + "`qty_milli` INTEGER NOT NULL, "
+                            + "`unit_price` INTEGER NOT NULL, "
+                            + "`line_total` INTEGER NOT NULL)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_sale_line_sale_id` ON `sale_line` (`sale_id`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sale_tender` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`sale_id` INTEGER NOT NULL, "
+                            + "`method` TEXT NOT NULL, "
+                            + "`amount` INTEGER NOT NULL, "
+                            + "`tendered_amount` INTEGER, "
+                            + "`change_amount` INTEGER, "
+                            + "`reference` TEXT)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_sale_tender_sale_id` ON `sale_tender` (`sale_id`)");
+                }
+            };
+
+    /**
+     * Replaces the {@code sale.receipt_no}-derived counter with a real
+     * {@code receipt_seq} column, indexed together with {@code business_date}.
+     * Rebuilds the table (rather than {@code ALTER TABLE ... ADD COLUMN
+     * ... DEFAULT}) so the resulting schema has no stray column default —
+     * an {@code ADD COLUMN DEFAULT} sticks in SQLite's column definition
+     * forever and trips Room's runtime schema validation, which expects no
+     * default here.
+     */
+    static final androidx.room.migration.Migration MIGRATION_2_3 =
+            new androidx.room.migration.Migration(2, 3) {
+                @Override
+                public void migrate(@NonNull SupportSQLiteDatabase db) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sale_new` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`receipt_no` TEXT NOT NULL, "
+                            + "`receipt_seq` INTEGER NOT NULL, "
+                            + "`status` TEXT NOT NULL, "
+                            + "`refunds_sale_id` INTEGER, "
+                            + "`user_id` INTEGER NOT NULL, "
+                            + "`completed_at` INTEGER NOT NULL, "
+                            + "`business_date` INTEGER NOT NULL, "
+                            + "`subtotal` INTEGER NOT NULL, "
+                            + "`rounding_adjustment` INTEGER NOT NULL, "
+                            + "`total` INTEGER NOT NULL, "
+                            + "`note` TEXT)");
+
+                    db.execSQL("INSERT INTO `sale_new` "
+                            + "(`id`, `uid`, `receipt_no`, `receipt_seq`, `status`, "
+                            + "`refunds_sale_id`, `user_id`, `completed_at`, `business_date`, "
+                            + "`subtotal`, `rounding_adjustment`, `total`, `note`) "
+                            + "SELECT `id`, `uid`, `receipt_no`, "
+                            + "CAST(SUBSTR(`receipt_no`, INSTR(`receipt_no`, '-') + 1) AS INTEGER), "
+                            + "`status`, `refunds_sale_id`, `user_id`, `completed_at`, "
+                            + "`business_date`, `subtotal`, `rounding_adjustment`, `total`, `note` "
+                            + "FROM `sale`");
+
+                    db.execSQL("DROP TABLE `sale`");
+                    db.execSQL("ALTER TABLE `sale_new` RENAME TO `sale`");
+
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS "
+                            + "`index_sale_receipt_no` ON `sale` (`receipt_no`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS `index_sale_business_date_receipt_seq` "
+                            + "ON `sale` (`business_date`, `receipt_seq`)");
+                }
+            };
 
     @NonNull
     public static PotentialDatabase getInstance(@NonNull Context context) throws DatabaseKeyException {
@@ -41,6 +198,7 @@ public abstract class PotentialDatabase extends RoomDatabase {
                 SupportFactory factory = new SupportFactory(passphrase);
                 instance = Room.databaseBuilder(appContext, PotentialDatabase.class, DB_NAME)
                         .openHelperFactory(factory)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                         .build();
             }
             return instance;

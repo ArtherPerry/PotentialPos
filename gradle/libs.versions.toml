@@ -11,6 +11,8 @@ room = "2.6.1"
 sqlcipher = "4.5.4"
 sqliteAndroidx = "2.4.0"
 securityCrypto = "1.1.0-alpha06"
+robolectric = "4.14.1"
+androidxTestCore = "1.6.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -25,6 +27,8 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 sqlcipher-android = { group = "net.zetetic", name = "android-database-sqlcipher", version.ref = "sqlcipher" }
 sqlite-androidx = { group = "androidx.sqlite", name = "sqlite", version.ref = "sqliteAndroidx" }
 security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -22,6 +22,7 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".SetupActivity" />
         <activity android:name=".HubActivity" />
         <activity android:name=".SaleActivity" />
         <activity android:name=".TenderActivity" />

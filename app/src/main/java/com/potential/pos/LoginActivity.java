@@ -8,13 +8,14 @@ import android.view.inputmethod.EditorInfo;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.potential.pos.data.Session;
-import com.potential.pos.data.UserStore;
+import com.potential.pos.data.UserRepository;
 import com.potential.pos.databinding.ActivityLoginBinding;
 import com.potential.pos.model.User;
 
 public class LoginActivity extends AppCompatActivity {
 
     private ActivityLoginBinding b;
+    private UserRepository userRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +24,18 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(b.getRoot());
         getWindow().setStatusBarColor(
                 androidx.core.content.ContextCompat.getColor(this, R.color.accent));
+
+        userRepository = new UserRepository(this);
+
+        b.getRoot().setVisibility(View.INVISIBLE);
+        userRepository.countUsers(count -> {
+            if (count == 0) {
+                startActivity(new Intent(this, SetupActivity.class));
+                finish();
+            } else {
+                b.getRoot().setVisibility(View.VISIBLE);
+            }
+        }, error -> b.getRoot().setVisibility(View.VISIBLE));
 
         b.btnLogin.setOnClickListener(v -> attemptLogin());
 
@@ -52,19 +65,27 @@ public class LoginActivity extends AppCompatActivity {
         String password = b.inputPassword.getText() == null
                 ? "" : b.inputPassword.getText().toString();
 
-        User user = UserStore.authenticate(username, password);
-        if (user == null) {
-            // Deliberately vague: naming which field was wrong tells an
-            // attacker which usernames exist.
+        b.btnLogin.setEnabled(false);
+        userRepository.authenticate(username, password, user -> {
+            b.btnLogin.setEnabled(true);
+            if (user == null) {
+                // Deliberately vague: naming which field was wrong tells an
+                // attacker which usernames exist.
+                b.errorMessage.setText(R.string.login_error_credentials);
+                b.errorMessage.setVisibility(View.VISIBLE);
+                b.inputPassword.setText("");
+                return;
+            }
+
+            b.errorMessage.setVisibility(View.GONE);
+            Session.login(user);
+            startActivity(new Intent(this, HubActivity.class));
+            finish();
+        }, error -> {
+            b.btnLogin.setEnabled(true);
             b.errorMessage.setText(R.string.login_error_credentials);
             b.errorMessage.setVisibility(View.VISIBLE);
             b.inputPassword.setText("");
-            return;
-        }
-
-        b.errorMessage.setVisibility(View.GONE);
-        Session.login(user);
-        startActivity(new Intent(this, HubActivity.class));
-        finish();
+        });
     }
 }
