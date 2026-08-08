@@ -156,6 +156,9 @@ public class SaleActivity extends AppCompatActivity {
 
         b.btnScan.setOnClickListener(v ->
                 scanLauncher.launch(new Intent(this, ScanActivity.class)));
+
+        b.btnHistory.setOnClickListener(v ->
+                startActivity(new Intent(this, SalesHistoryActivity.class)));
     }
 
     @Override
@@ -279,7 +282,13 @@ public class SaleActivity extends AppCompatActivity {
             if (tenderReference != null) {
                 message += getString(R.string.sale_reference_suffix, tenderReference);
             }
-            Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG).show();
+            Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.sale_view_receipt, v -> {
+                        Intent intent = new Intent(this, SaleDetailActivity.class);
+                        intent.putExtra(SaleDetailActivity.EXTRA_SALE_ID, recorded.id);
+                        startActivity(intent);
+                    })
+                    .show();
             viewModel.clear();
         }, error -> {
             b.btnCharge.setEnabled(!viewModel.isEmpty());

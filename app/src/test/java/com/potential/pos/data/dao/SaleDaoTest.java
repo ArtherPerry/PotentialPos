@@ -2,6 +2,8 @@ package com.potential.pos.data.dao;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
@@ -12,6 +14,7 @@ import com.potential.pos.data.PotentialDatabase;
 import com.potential.pos.data.entity.SaleEntity;
 import com.potential.pos.data.entity.SaleLineEntity;
 import com.potential.pos.data.entity.SaleTenderEntity;
+import com.potential.pos.data.entity.UserEntity;
 
 import org.junit.After;
 import org.junit.Before;
@@ -46,6 +49,14 @@ public class SaleDaoTest {
                 .allowMainThreadQueries()
                 .build();
         saleDao = database.saleDao();
+
+        // historyForDate joins to `user` for the cashier's name, so every
+        // sale built below (userId = 1L) and every refund (userId = 9L,
+        // a different cashier processing the return) needs a matching row.
+        database.userDao().insert(new UserEntity(1, "uid-cashier", "cashier", "Test Cashier",
+                UserEntity.ROLE_STAFF, "hash", "salt", true, System.currentTimeMillis()));
+        database.userDao().insert(new UserEntity(9, "uid-owner", "owner", "Test Owner",
+                UserEntity.ROLE_OWNER, "hash", "salt", true, System.currentTimeMillis()));
     }
 
     @After
@@ -92,6 +103,182 @@ public class SaleDaoTest {
 
         assertNotEquals(sale2.receiptNo, sale3.receiptNo);
         assertEquals(BUSINESS_DATE + "-003", sale3.receiptNo);
+    }
+
+    @Test
+    public void refund_negatesLinesAndTender_andFlipsOriginalToRefunded() {
+        SaleEntity original = saleDao.recordSale(
+                newSale(1000L, 1000L),
+                List.of(new SaleLineEntity(0, 0, 0, 1L, "Rice", 2000L, 400L, 800L),
+                        new SaleLineEntity(0, 0, 0, 2L, "Salt", 1000L, 200L, 200L)),
+                List.of(newCashTender(1000L, 1000L, 0L)));
+
+        SaleEntity refund = saleDao.refund(original.id, 9L, "Wrong item",
+                System.currentTimeMillis(), BUSINESS_DATE);
+
+        assertEquals(SaleEntity.STATUS_REFUND_OF, refund.status);
+        assertEquals(Long.valueOf(original.id), refund.refundsSaleId);
+        assertEquals(-original.subtotal, refund.subtotal);
+        assertEquals(-original.roundingAdjustment, refund.roundingAdjustment);
+        assertEquals(-original.total, refund.total);
+        assertEquals("Wrong item", refund.note);
+        assertNotEquals(original.receiptNo, refund.receiptNo);
+
+        List<SaleLineEntity> originalLines = saleDao.linesForSale(original.id);
+        List<SaleLineEntity> refundLines = saleDao.linesForSale(refund.id);
+        assertEquals(originalLines.size(), refundLines.size());
+        for (int i = 0; i < originalLines.size(); i++) {
+            SaleLineEntity o = originalLines.get(i);
+            SaleLineEntity r = refundLines.get(i);
+            assertEquals(-o.qtyMilli, r.qtyMilli);
+            assertEquals(o.unitPrice, r.unitPrice); // unit price never negated
+            assertEquals(-o.lineTotal, r.lineTotal);
+        }
+
+        List<SaleTenderEntity> originalTenders = saleDao.tendersForSale(original.id);
+        List<SaleTenderEntity> refundTenders = saleDao.tendersForSale(refund.id);
+        assertEquals(1, refundTenders.size());
+        SaleTenderEntity ot = originalTenders.get(0);
+        SaleTenderEntity rt = refundTenders.get(0);
+        assertEquals(ot.method, rt.method);
+        assertEquals(-ot.amount, rt.amount);
+        assertEquals(Long.valueOf(-ot.tenderedAmount), rt.tenderedAmount);
+        assertEquals(Long.valueOf(-ot.changeAmount), rt.changeAmount);
+
+        SaleEntity reloadedOriginal = saleDao.byId(original.id);
+        assertEquals(SaleEntity.STATUS_REFUNDED, reloadedOriginal.status);
+        // Nothing else about the original changes.
+        assertEquals(original.subtotal, reloadedOriginal.subtotal);
+        assertEquals(original.roundingAdjustment, reloadedOriginal.roundingAdjustment);
+        assertEquals(original.total, reloadedOriginal.total);
+        assertEquals(original.receiptNo, reloadedOriginal.receiptNo);
+        assertEquals(original.userId, reloadedOriginal.userId);
+    }
+
+    @Test
+    public void refund_cannotBeAppliedTwiceToTheSameSale() {
+        SaleEntity original = saleDao.recordSale(newSale(1000L, 1000L),
+                List.of(newLine()), List.of(newTender()));
+
+        saleDao.refund(original.id, 9L, "First refund", System.currentTimeMillis(), BUSINESS_DATE);
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> saleDao.refund(original.id, 9L, "Second attempt",
+                        System.currentTimeMillis(), BUSINESS_DATE));
+        assertTrue(thrown.getMessage().contains("REFUNDED"));
+    }
+
+    @Test
+    public void refund_cannotBeAppliedToARefundRow() {
+        SaleEntity original = saleDao.recordSale(newSale(1000L, 1000L),
+                List.of(newLine()), List.of(newTender()));
+        SaleEntity refund = saleDao.refund(original.id, 9L, "Refund it",
+                System.currentTimeMillis(), BUSINESS_DATE);
+
+        assertThrows(IllegalStateException.class,
+                () -> saleDao.refund(refund.id, 9L, "Refund the refund?",
+                        System.currentTimeMillis(), BUSINESS_DATE));
+    }
+
+    @Test
+    public void refund_requiresANonEmptyNote() {
+        SaleEntity original = saleDao.recordSale(newSale(1000L, 1000L),
+                List.of(newLine()), List.of(newTender()));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> saleDao.refund(original.id, 9L, "  ",
+                        System.currentTimeMillis(), BUSINESS_DATE));
+        assertThrows(IllegalArgumentException.class,
+                () -> saleDao.refund(original.id, 9L, null,
+                        System.currentTimeMillis(), BUSINESS_DATE));
+    }
+
+    @Test
+    public void saleThenRefundThenSale_viaRealRefundMethod_produceThreeDistinctReceiptNumbers() {
+        SaleEntity sale1 = saleDao.recordSale(newSale(1000L, 1000L),
+                List.of(newLine()), List.of(newTender()));
+        SaleEntity refund = saleDao.refund(sale1.id, 9L, "Customer return",
+                System.currentTimeMillis(), BUSINESS_DATE);
+        SaleEntity sale2 = saleDao.recordSale(newSale(1000L, 1000L),
+                List.of(newLine()), List.of(newTender()));
+
+        Set<String> receiptNumbers = new HashSet<>();
+        receiptNumbers.add(sale1.receiptNo);
+        receiptNumbers.add(refund.receiptNo);
+        receiptNumbers.add(sale2.receiptNo);
+        assertEquals("expected three distinct receipt numbers, got " + receiptNumbers,
+                3, receiptNumbers.size());
+
+        assertEquals(BUSINESS_DATE + "-001", sale1.receiptNo);
+        assertEquals(BUSINESS_DATE + "-002", refund.receiptNo);
+        assertEquals(BUSINESS_DATE + "-003", sale2.receiptNo);
+    }
+
+    @Test
+    public void dailySummary_matchesUnderlyingRows_withRefundReducingNet() {
+        SaleEntity saleA = saleDao.recordSale(newSale(1000L, 1000L),
+                List.of(newLine()), List.of(newCashTender(1000L, 1000L, 0L)));
+        saleDao.recordSale(newSale(2000L, 2000L),
+                List.of(newLine()), List.of(newKpayTender(2000L, "TXN1")));
+        saleDao.recordSale(newSale(500L, 500L),
+                List.of(newLine()), List.of(newCashTender(500L, 500L, 0L)));
+
+        saleDao.refund(saleA.id, 9L, "Customer changed mind",
+                System.currentTimeMillis(), BUSINESS_DATE);
+
+        DailySummary summary = saleDao.summaryForDate(BUSINESS_DATE, null);
+
+        // Recompute independently from the underlying rows to prove the
+        // aggregate query isn't just internally self-consistent by luck.
+        List<SaleHistoryRow> rows = saleDao.historyForDate(BUSINESS_DATE, null);
+        int expectedSaleCount = 0;
+        long expectedCash = 0;
+        long expectedDigital = 0;
+        long expectedRefund = 0;
+        for (SaleHistoryRow row : rows) {
+            if (SaleEntity.STATUS_REFUND_OF.equals(row.sale.status)) {
+                expectedRefund += -row.sale.total;
+                continue;
+            }
+            expectedSaleCount++;
+            for (SaleTenderEntity tender : saleDao.tendersForSale(row.sale.id)) {
+                if (SaleTenderEntity.METHOD_CASH.equals(tender.method)) {
+                    expectedCash += tender.amount;
+                } else if (SaleTenderEntity.METHOD_KPAY.equals(tender.method)) {
+                    expectedDigital += tender.amount;
+                }
+            }
+        }
+
+        assertEquals(expectedSaleCount, summary.saleCount);
+        assertEquals(expectedCash, summary.cashTotal);
+        assertEquals(expectedDigital, summary.digitalTotal);
+        assertEquals(expectedRefund, summary.refundTotal);
+
+        assertEquals(3, summary.saleCount);
+        assertEquals(1500L, summary.cashTotal);
+        assertEquals(2000L, summary.digitalTotal);
+        assertEquals(1000L, summary.refundTotal);
+
+        long grossReceived = summary.cashTotal + summary.digitalTotal;
+        long net = grossReceived - summary.refundTotal;
+        assertEquals(3500L, grossReceived);
+        assertEquals(2500L, net);
+    }
+
+    private static SaleEntity newSale(long subtotal, long total) {
+        return new SaleEntity(0, "uid-" + System.nanoTime(), "", 0, SaleEntity.STATUS_COMPLETED,
+                null, 1L, System.currentTimeMillis(), BUSINESS_DATE, subtotal, 0L, total, null);
+    }
+
+    private static SaleTenderEntity newCashTender(long amount, long tendered, long change) {
+        return new SaleTenderEntity(0, 0, SaleTenderEntity.METHOD_CASH, amount,
+                tendered, change, null);
+    }
+
+    private static SaleTenderEntity newKpayTender(long amount, String reference) {
+        return new SaleTenderEntity(0, 0, SaleTenderEntity.METHOD_KPAY, amount,
+                null, null, reference);
     }
 
     private static SaleEntity newSale() {

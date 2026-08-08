@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Potential</string>
-    <string name="reports_not_ready">Reports need recorded sales — coming after the database</string>
 
     <!-- Shared / generic actions -->
     <string name="action_cancel">Cancel</string>
@@ -124,6 +123,42 @@
     <string name="sale_discard_warning">This sale has %1$d items that will be discarded.</string>
     <string name="sale_catalog_load_error">Could not load products</string>
     <string name="sale_write_failed">Could not save the sale — check the total and try again</string>
+    <string name="sale_history_cd">Sales history</string>
+    <string name="sale_view_receipt">View receipt</string>
+
+    <!-- Sales history -->
+    <string name="sales_history_title">Sales history</string>
+    <string name="sales_history_prev_day_cd">Previous day</string>
+    <string name="sales_history_next_day_cd">Next day</string>
+    <string name="sales_history_summary_sales_label">Sales</string>
+    <string name="sales_history_summary_cash_label">Cash</string>
+    <string name="sales_history_summary_digital_label">Digital</string>
+    <string name="sales_history_summary_refund_label">Refunded</string>
+    <string name="sales_history_empty">No sales on this date</string>
+    <string name="sales_history_row_meta">%1$s · %2$d items · %3$s · %4$s</string>
+    <string name="sale_status_refunded">REFUNDED</string>
+    <string name="sale_status_refund">REFUND</string>
+    <string name="sales_history_load_error">Could not load sales history</string>
+
+    <!-- Sale detail / receipt -->
+    <string name="sale_detail_title">Receipt</string>
+    <string name="receipt_cashier_line">Cashier · %1$s</string>
+    <string name="receipt_subtotal_label">Subtotal</string>
+    <string name="receipt_rounding_label">Rounding</string>
+    <string name="receipt_line_qty_price">%1$s × %2$s</string>
+    <string name="receipt_tendered_change">Tendered %1$s · Change %2$s</string>
+    <string name="receipt_reference">Ref %1$s</string>
+    <string name="sale_detail_load_error">Could not load this receipt</string>
+
+    <!-- Refund -->
+    <string name="refund_action">Refund</string>
+    <string name="refund_dialog_title">Refund this sale?</string>
+    <string name="refund_dialog_message">This refunds the full sale immediately. Explain why — the owner reviews refunds at close.</string>
+    <string name="refund_note_hint">Reason for refund</string>
+    <string name="refund_note_required_error">A reason is required</string>
+    <string name="refund_dialog_confirm">Refund</string>
+    <string name="refund_success">Refunded</string>
+    <string name="refund_failed">Could not refund — try again</string>
 
     <!-- Scan -->
     <string name="scan_title">Scan</string>

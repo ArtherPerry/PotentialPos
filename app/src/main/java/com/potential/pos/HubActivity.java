@@ -7,7 +7,6 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.Session;
 import com.potential.pos.databinding.ActivityHubBinding;
 import com.potential.pos.model.User;
@@ -44,8 +43,8 @@ public class HubActivity extends AppCompatActivity {
         b.btnInventory.setOnClickListener(v ->
                 startActivity(new Intent(this, InventoryActivity.class)));
 
-        b.btnReports.setOnClickListener(v -> Snackbar.make(b.getRoot(),
-                R.string.reports_not_ready, Snackbar.LENGTH_LONG).show());
+        b.btnReports.setOnClickListener(v ->
+                startActivity(new Intent(this, SalesHistoryActivity.class)));
 
         AccountSheet.attach(this, b.userChip.getRoot(), null);
     }

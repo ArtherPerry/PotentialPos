@@ -26,6 +26,8 @@
         <activity android:name=".HubActivity" />
         <activity android:name=".SaleActivity" />
         <activity android:name=".TenderActivity" />
+        <activity android:name=".SalesHistoryActivity" />
+        <activity android:name=".SaleDetailActivity" />
         <activity android:name=".ProductListActivity" />
         <activity android:name=".ProductEditActivity" />
         <activity android:name=".ScanActivity" />
