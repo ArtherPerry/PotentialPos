@@ -31,10 +31,13 @@ public interface ProductDao {
     @Query("SELECT * FROM product WHERE barcode = :barcode LIMIT 1")
     ProductEntity byBarcode(String barcode);
 
-    @Query("SELECT * FROM product WHERE archived = 0 AND search_key LIKE '%' || :query || '%' "
-            + "ORDER BY sort_order ASC")
-    List<ProductEntity> search(String query);
+    @Query("SELECT * FROM product WHERE (:includeArchived = 1 OR archived = 0) "
+            + "AND search_key LIKE '%' || :query || '%' ORDER BY sort_order ASC")
+    List<ProductEntity> search(String query, boolean includeArchived);
 
     @Query("UPDATE product SET archived = 1, updated_at = :updatedAt WHERE id = :id")
     void archive(long id, long updatedAt);
+
+    @Query("SELECT COALESCE(MAX(sort_order), 0) FROM product")
+    int maxSortOrder();
 }

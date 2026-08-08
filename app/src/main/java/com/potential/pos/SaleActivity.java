@@ -9,41 +9,56 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.potential.pos.data.CatalogStore;
 import com.potential.pos.data.PosSettings;
+import com.potential.pos.data.ProductRepository;
+import com.potential.pos.data.SaleRepository;
+import com.potential.pos.data.Session;
+import com.potential.pos.data.entity.SaleEntity;
+import com.potential.pos.data.entity.SaleLineEntity;
+import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.databinding.ActivitySaleBinding;
 import com.potential.pos.model.CartLine;
 import com.potential.pos.model.Product;
+import com.potential.pos.model.User;
 import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
-import com.potential.pos.money.Qty;
-import com.potential.pos.money.RoundingMode;
+import com.potential.pos.ui.AccountSheet;
 import com.potential.pos.ui.CartAdapter;
 import com.potential.pos.ui.QuickKeyAdapter;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 public class SaleActivity extends AppCompatActivity {
 
-    /** Hardcoded for the prototype. Becomes a setting in Phase 1. */
-    private static final RoundingMode ROUNDING = RoundingMode.NEAREST_50;
-
     private ActivitySaleBinding b;
-    private final List<CartLine> cart = new ArrayList<>();
+    private SaleViewModel viewModel;
+    private ProductRepository productRepository;
+    private SaleRepository saleRepository;
+    private User currentUser;
 
     private CartAdapter cartAdapter;
     private QuickKeyAdapter gridAdapter;
     private ActivityResultLauncher<Intent> tenderLauncher;
-
     private ActivityResultLauncher<Intent> scanLauncher;
 
-
+    /** Loaded once per screen visit, off the main thread — see DESIGN.md §4.3. */
+    private List<Product> catalogCache = new ArrayList<>();
+    /** The hot path at checkout. Never queries the database. */
+    private final Map<String, Product> barcodeIndex = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,15 +68,32 @@ public class SaleActivity extends AppCompatActivity {
         getWindow().setStatusBarColor(
                 androidx.core.content.ContextCompat.getColor(this, R.color.chrome));
 
-        cartAdapter = new CartAdapter(cart, this::changeQty);
+        currentUser = Session.current();
+        if (currentUser == null) {
+            returnToLogin();
+            return;
+        }
+
+        viewModel = new ViewModelProvider(this).get(SaleViewModel.class);
+        productRepository = new ProductRepository(this);
+        saleRepository = new SaleRepository(this);
+
+        cartAdapter = new CartAdapter(this::changeQty);
         b.cartList.setLayoutManager(new LinearLayoutManager(this));
         b.cartList.setAdapter(cartAdapter);
+
+        viewModel.getCart().observe(this, lines -> {
+            cartAdapter.submit(lines);
+            if (!lines.isEmpty()) {
+                b.cartList.scrollToPosition(lines.size() - 1);
+            }
+            refresh();
+        });
 
         gridAdapter = new QuickKeyAdapter(this::addToCart);
         int quickKeyColumns = getResources().getInteger(R.integer.quick_key_columns);
         b.quickKeyGrid.setLayoutManager(new GridLayoutManager(this, quickKeyColumns));
         b.quickKeyGrid.setAdapter(gridAdapter);
-        gridAdapter.submit(CatalogStore.active());
 
         b.searchBox.addTextChangedListener(new TextWatcher() {
             @Override
@@ -85,43 +117,30 @@ public class SaleActivity extends AppCompatActivity {
                         return;
                     }
                     Intent data = result.getData();
-                    String reference = data.getStringExtra(TenderActivity.EXTRA_REFERENCE);
                     String method = data.getStringExtra(TenderActivity.EXTRA_METHOD);
                     long paid = data.getLongExtra(TenderActivity.EXTRA_PAID, 0);
                     long change = data.getLongExtra(TenderActivity.EXTRA_CHANGE, 0);
-
-                    String message = getString(R.string.sale_paid_message,
-                            Kyat.formatWithSymbol(paid), method);
-                    if (change > 0) {
-                        message += getString(R.string.sale_change_suffix,
-                                Kyat.formatWithSymbol(change));
-                    }
-                    if (reference != null && !reference.isEmpty()) {
-                        message += getString(R.string.sale_reference_suffix, reference);
-                    }
-                    Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG).show();
-
-                    cart.clear();
-                    cartAdapter.notifyDataSetChanged();
-                    refresh();
+                    long tendered = data.getLongExtra(TenderActivity.EXTRA_TENDERED, 0);
+                    String reference = data.getStringExtra(TenderActivity.EXTRA_REFERENCE);
+                    completeSale(method, paid, change, tendered, reference);
                 });
 
         b.btnCharge.setOnClickListener(v -> {
             Intent intent = new Intent(this, TenderActivity.class);
-            intent.putExtra(TenderActivity.EXTRA_SUBTOTAL, subtotal());
+            intent.putExtra(TenderActivity.EXTRA_SUBTOTAL, viewModel.subtotal());
             tenderLauncher.launch(intent);
         });
-        if (com.potential.pos.data.Session.isOwner()) {
+        if (Session.isOwner()) {
             b.toolbar.setNavigationIcon(R.drawable.ic_back);
             b.toolbar.setNavigationOnClickListener(v -> finish());
         }
 
-        com.potential.pos.ui.AccountSheet.attach(this, b.userChip.getRoot(), proceed -> {
-            if (cart.isEmpty()) {
+        AccountSheet.attach(this, b.userChip.getRoot(), proceed -> {
+            if (viewModel.isEmpty()) {
                 return true;
             }
-            com.potential.pos.ui.AccountSheet.confirmThen(this,
-                    getString(R.string.sale_discard_warning, cart.size()),
+            AccountSheet.confirmThen(this,
+                    getString(R.string.sale_discard_warning, viewModel.size()),
                     proceed);
             return false;
         });
@@ -137,24 +156,47 @@ public class SaleActivity extends AppCompatActivity {
 
         b.btnScan.setOnClickListener(v ->
                 scanLauncher.launch(new Intent(this, ScanActivity.class)));
-        refresh();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        filter(b.searchBox.getText().toString());
+        if (currentUser == null) {
+            return;
+        }
+        loadCatalog();
+    }
+
+    private void returnToLogin() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    /** Reloaded on every resume so edits made in the product screens show up here. */
+    private void loadCatalog() {
+        productRepository.active(products -> {
+            catalogCache = products;
+            barcodeIndex.clear();
+            for (Product product : products) {
+                if (product.barcode != null && !product.barcode.isEmpty()) {
+                    barcodeIndex.put(product.barcode, product);
+                }
+            }
+            filter(b.searchBox.getText().toString());
+        }, error -> Snackbar.make(b.getRoot(), R.string.sale_catalog_load_error,
+                Snackbar.LENGTH_LONG).show());
     }
 
     private void filter(String query) {
         String q = query.trim().toLowerCase(Locale.ROOT);
-        List<Product> all = CatalogStore.active();
         if (q.isEmpty()) {
-            gridAdapter.submit(all);
+            gridAdapter.submit(catalogCache);
             return;
         }
         List<Product> matches = new ArrayList<>();
-        for (Product p : all) {
+        for (Product p : catalogCache) {
             boolean nameHit = p.name.toLowerCase(Locale.ROOT).contains(q);
             boolean codeHit = p.barcode != null
                     && p.barcode.toLowerCase(Locale.ROOT).contains(q);
@@ -166,50 +208,19 @@ public class SaleActivity extends AppCompatActivity {
     }
 
     private void addToCart(Product product) {
-        for (int i = 0; i < cart.size(); i++) {
-            CartLine line = cart.get(i);
-            if (line.product.id == product.id) {
-                line.qtyMilli += Qty.ONE;
-                cartAdapter.notifyItemChanged(i);
-                refresh();
-                return;
-            }
-        }
-        cart.add(new CartLine(product, Qty.ONE));
-        cartAdapter.notifyItemInserted(cart.size() - 1);
-        b.cartList.scrollToPosition(cart.size() - 1);
-        refresh();
+        viewModel.addOrIncrement(product);
     }
 
     private void changeQty(CartLine line, long deltaMilli) {
-        int index = cart.indexOf(line);
-        if (index < 0) {
-            return;
-        }
-        line.qtyMilli += deltaMilli;
-        if (line.qtyMilli <= 0) {
-            cart.remove(index);
-            cartAdapter.notifyItemRemoved(index);
-        } else {
-            cartAdapter.notifyItemChanged(index);
-        }
-        refresh();
-    }
-
-    private long subtotal() {
-        long sum = 0;
-        for (CartLine line : cart) {
-            sum += line.lineTotal();
-        }
-        return sum;
+        viewModel.changeQty(line, deltaMilli);
     }
 
     private long roundedTotal() {
-        return CashRounding.round(subtotal(), PosSettings.CASH_ROUNDING);
+        return CashRounding.round(viewModel.subtotal(), PosSettings.CASH_ROUNDING);
     }
 
     private void refresh() {
-        boolean empty = cart.isEmpty();
+        boolean empty = viewModel.isEmpty();
         b.emptyCart.setVisibility(empty ? View.VISIBLE : View.GONE);
         b.cartList.setVisibility(empty ? View.GONE : View.VISIBLE);
         b.btnCharge.setEnabled(!empty);
@@ -219,6 +230,69 @@ public class SaleActivity extends AppCompatActivity {
         b.btnCharge.setText(empty ? getString(R.string.sale_charge)
                 : getString(R.string.sale_charge_with_amount, Kyat.format(total)));
     }
+
+    /**
+     * Writes the sale before anything else happens. The cart is only
+     * cleared once the write succeeds — a failure keeps the cart intact,
+     * shows an error, and lets the cashier retry. A completed transaction
+     * is never silently lost.
+     */
+    private void completeSale(String method, long paid, long change, long tendered,
+                               String reference) {
+        List<CartLine> lines = viewModel.getCart().getValue();
+        if (lines == null || lines.isEmpty()) {
+            return;
+        }
+
+        long subtotal = viewModel.subtotal();
+        boolean isCash = SaleTenderEntity.METHOD_CASH.equals(method);
+        long roundingAdjustment = isCash
+                ? CashRounding.adjustment(subtotal, PosSettings.CASH_ROUNDING)
+                : 0;
+
+        long now = System.currentTimeMillis();
+        int businessDate = businessDateFor(now);
+
+        SaleEntity sale = new SaleEntity(0, UUID.randomUUID().toString(), "", 0,
+                SaleEntity.STATUS_COMPLETED, null, currentUser.id, now, businessDate,
+                subtotal, roundingAdjustment, paid, null);
+
+        List<SaleLineEntity> saleLines = new ArrayList<>(lines.size());
+        for (CartLine line : lines) {
+            saleLines.add(new SaleLineEntity(0, 0, 0, line.product.id, line.product.name,
+                    line.qtyMilli, line.product.price, line.lineTotal()));
+        }
+
+        Long tenderedAmount = isCash ? tendered : null;
+        Long changeAmount = isCash ? change : null;
+        String tenderReference = (reference == null || reference.isEmpty()) ? null : reference;
+        List<SaleTenderEntity> tenders = Collections.singletonList(new SaleTenderEntity(
+                0, 0, method, paid, tenderedAmount, changeAmount, tenderReference));
+
+        b.btnCharge.setEnabled(false);
+        saleRepository.recordSale(sale, saleLines, tenders, recorded -> {
+            String message = getString(R.string.sale_paid_message,
+                    Kyat.formatWithSymbol(paid), method);
+            if (change > 0) {
+                message += getString(R.string.sale_change_suffix, Kyat.formatWithSymbol(change));
+            }
+            if (tenderReference != null) {
+                message += getString(R.string.sale_reference_suffix, tenderReference);
+            }
+            Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG).show();
+            viewModel.clear();
+        }, error -> {
+            b.btnCharge.setEnabled(!viewModel.isEmpty());
+            Snackbar.make(b.getRoot(), R.string.sale_write_failed, Snackbar.LENGTH_LONG).show();
+        });
+    }
+
+    private static int businessDateFor(long epochMillis) {
+        LocalDate date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
+                .toLocalDate();
+        return date.getYear() * 10000 + date.getMonthValue() * 100 + date.getDayOfMonth();
+    }
+
     /**
      * A scan that matches goes straight into the cart. A scan that doesn't is
      * not an error the cashier can fix — cashiers cannot add products — so the
@@ -228,7 +302,7 @@ public class SaleActivity extends AppCompatActivity {
         if (barcode == null || barcode.trim().isEmpty()) {
             return;
         }
-        Product match = CatalogStore.byBarcode(barcode.trim());
+        Product match = barcodeIndex.get(barcode.trim());
         if (match != null) {
             addToCart(match);
             Snackbar.make(b.getRoot(), match.name, Snackbar.LENGTH_SHORT).show();
@@ -240,5 +314,4 @@ public class SaleActivity extends AppCompatActivity {
                 Snackbar.LENGTH_LONG).show();
         b.searchBox.requestFocus();
     }
-
 }

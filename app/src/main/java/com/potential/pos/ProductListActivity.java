@@ -10,23 +10,24 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.potential.pos.data.CatalogStore;
+import com.potential.pos.data.ProductRepository;
 import com.potential.pos.databinding.ActivityProductListBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.ui.ProductAdapter;
-
-import java.util.List;
 
 public class ProductListActivity extends AppCompatActivity {
 
     private ActivityProductListBinding b;
     private ProductAdapter adapter;
+    private ProductRepository productRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         b = ActivityProductListBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+
+        productRepository = new ProductRepository(this);
 
         b.toolbar.setNavigationOnClickListener(v -> finish());
 
@@ -70,11 +71,12 @@ public class ProductListActivity extends AppCompatActivity {
 
     private void refresh() {
         String query = b.searchBox.getText().toString();
-        List<Product> results = CatalogStore.search(query, true);
-        adapter.submit(results);
+        productRepository.search(query, true, results -> {
+            adapter.submit(results);
 
-        boolean empty = results.isEmpty();
-        b.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
-        b.productList.setVisibility(empty ? View.GONE : View.VISIBLE);
+            boolean empty = results.isEmpty();
+            b.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+            b.productList.setVisibility(empty ? View.GONE : View.VISIBLE);
+        }, error -> { });
     }
 }

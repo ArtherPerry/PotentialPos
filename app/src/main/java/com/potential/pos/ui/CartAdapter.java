@@ -11,6 +11,7 @@ import com.potential.pos.model.CartLine;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
@@ -19,12 +20,18 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         void onQtyChanged(CartLine line, long deltaMilli);
     }
 
-    private final List<CartLine> lines;
+    private final List<CartLine> lines = new ArrayList<>();
     private final OnQtyChanged listener;
 
-    public CartAdapter(List<CartLine> lines, OnQtyChanged listener) {
-        this.lines = lines;
+    public CartAdapter(OnQtyChanged listener) {
         this.listener = listener;
+    }
+
+    /** Replaces the displayed lines wholesale — cart sizes are tiny, so this is cheap. */
+    public void submit(List<CartLine> newLines) {
+        lines.clear();
+        lines.addAll(newLines);
+        notifyDataSetChanged();
     }
 
     @NonNull

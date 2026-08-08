@@ -5,7 +5,7 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.potential.pos.data.CatalogStore;
+import com.potential.pos.data.ProductRepository;
 import com.potential.pos.databinding.ActivityProductEditBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.money.Kyat;
@@ -15,6 +15,7 @@ public class ProductEditActivity extends AppCompatActivity {
     public static final String EXTRA_PRODUCT_ID = "product_id";
 
     private ActivityProductEditBinding b;
+    private ProductRepository productRepository;
     private long productId;
 
     @Override
@@ -23,6 +24,7 @@ public class ProductEditActivity extends AppCompatActivity {
         b = ActivityProductEditBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
+        productRepository = new ProductRepository(this);
         productId = getIntent().getLongExtra(EXTRA_PRODUCT_ID, 0);
 
         b.toolbar.setNavigationOnClickListener(v -> finish());
@@ -30,14 +32,16 @@ public class ProductEditActivity extends AppCompatActivity {
                 ? R.string.product_edit_title_new : R.string.product_edit_title_edit);
 
         if (productId != 0) {
-            Product existing = CatalogStore.byId(productId);
-            if (existing != null) {
-                b.inputName.setText(existing.name);
-                b.inputPrice.setText(String.valueOf(existing.price));
-                b.inputBarcode.setText(existing.barcode);
-                b.inputUnit.setText(existing.unitLabel);
-                b.switchArchived.setChecked(existing.archived);
-            }
+            productRepository.byId(productId, existing -> {
+                if (existing != null) {
+                    b.inputName.setText(existing.name);
+                    b.inputPrice.setText(String.valueOf(existing.price));
+                    b.inputBarcode.setText(existing.barcode);
+                    b.inputUnit.setText(existing.unitLabel);
+                    b.switchArchived.setChecked(existing.archived);
+                }
+            }, error -> Snackbar.make(b.getRoot(), R.string.product_load_error,
+                    Snackbar.LENGTH_LONG).show());
         }
 
         b.btnSave.setOnClickListener(v -> save());
@@ -66,15 +70,28 @@ public class ProductEditActivity extends AppCompatActivity {
         }
 
         String barcode = text(b.inputBarcode.getText());
-        if (!barcode.isEmpty()) {
-            Product clash = CatalogStore.byBarcode(barcode);
-            if (clash != null && clash.id != productId) {
-                b.inputBarcode.setError(getString(R.string.product_barcode_taken, clash.name));
-                b.inputBarcode.requestFocus();
-                return;
-            }
+        b.btnSave.setEnabled(false);
+
+        if (barcode.isEmpty()) {
+            doSave(name, price, barcode);
+            return;
         }
 
+        productRepository.byBarcode(barcode, clash -> {
+            if (clash != null && clash.id != productId) {
+                b.btnSave.setEnabled(true);
+                b.inputBarcode.setError(getString(R.string.product_barcode_taken, clash.name));
+                b.inputBarcode.requestFocus();
+            } else {
+                doSave(name, price, barcode);
+            }
+        }, error -> {
+            b.btnSave.setEnabled(true);
+            Snackbar.make(b.getRoot(), R.string.product_save_error, Snackbar.LENGTH_LONG).show();
+        });
+    }
+
+    private void doSave(String name, long price, String barcode) {
         Product product = new Product();
         product.id = productId;
         product.name = name;
@@ -83,9 +100,13 @@ public class ProductEditActivity extends AppCompatActivity {
         product.unitLabel = text(b.inputUnit.getText());
         product.archived = b.switchArchived.isChecked();
 
-        CatalogStore.save(product);
-        Snackbar.make(b.getRoot(), R.string.product_saved, Snackbar.LENGTH_SHORT).show();
-        b.getRoot().postDelayed(this::finish, 400);
+        productRepository.save(product, saved -> {
+            Snackbar.make(b.getRoot(), R.string.product_saved, Snackbar.LENGTH_SHORT).show();
+            b.getRoot().postDelayed(this::finish, 400);
+        }, error -> {
+            b.btnSave.setEnabled(true);
+            Snackbar.make(b.getRoot(), R.string.product_save_error, Snackbar.LENGTH_LONG).show();
+        });
     }
 
     private static String text(CharSequence value) {

@@ -74,6 +74,8 @@ dependencies {
     implementation(libs.sqlcipher.android)
     implementation(libs.sqlite.androidx)
     implementation(libs.security.crypto)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

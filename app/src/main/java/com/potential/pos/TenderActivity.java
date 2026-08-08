@@ -21,6 +21,7 @@ public class TenderActivity extends AppCompatActivity {
     public static final String EXTRA_METHOD = "method";
     public static final String EXTRA_PAID = "paid";
     public static final String EXTRA_CHANGE = "change";
+    public static final String EXTRA_TENDERED = "tendered";
 
     /** Hardcoded for the prototype. Becomes a setting in Phase 1. */
     private static final RoundingMode ROUNDING = RoundingMode.NEAREST_50;
@@ -170,6 +171,7 @@ public class TenderActivity extends AppCompatActivity {
         result.putExtra(EXTRA_METHOD, cashSelected ? "CASH" : "KPAY");
         result.putExtra(EXTRA_PAID, due);
         result.putExtra(EXTRA_CHANGE, cashSelected ? tendered - due : 0);
+        result.putExtra(EXTRA_TENDERED, cashSelected ? tendered : 0);
         result.putExtra(EXTRA_REFERENCE, cashSelected ? "" : reference);
         setResult(RESULT_OK, result);
         finish();

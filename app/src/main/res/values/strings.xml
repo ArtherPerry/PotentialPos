@@ -83,6 +83,8 @@
     <string name="product_price_negative">Price cannot be negative</string>
     <string name="product_barcode_taken">Already used by %1$s</string>
     <string name="product_saved">Saved</string>
+    <string name="product_load_error">Could not load this product</string>
+    <string name="product_save_error">Could not save — try again</string>
 
     <!-- QR display (customer-facing) -->
     <string name="qr_display_image_cd">Payment QR code</string>
@@ -120,6 +122,8 @@
     <string name="sale_reference_suffix"> · ref %1$s</string>
     <string name="sale_barcode_not_found">No product with barcode %1$s — search by name</string>
     <string name="sale_discard_warning">This sale has %1$d items that will be discarded.</string>
+    <string name="sale_catalog_load_error">Could not load products</string>
+    <string name="sale_write_failed">Could not save the sale — check the total and try again</string>
 
     <!-- Scan -->
     <string name="scan_title">Scan</string>

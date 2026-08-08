@@ -9,7 +9,9 @@ import androidx.annotation.Nullable;
 
 import com.potential.pos.data.dao.ProductDao;
 import com.potential.pos.data.entity.ProductEntity;
+import com.potential.pos.model.Product;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -17,9 +19,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Not wired into any screen yet — CatalogStore remains the sale/inventory
- * screens' data source until D3. See SettingRepository for the threading
- * pattern this follows.
+ * See SettingRepository for the threading pattern this follows. Callers get
+ * back {@link Product}, the app-wide model, not the Room entity — screens
+ * never see {@link ProductEntity} directly.
  */
 public final class ProductRepository {
 
@@ -43,49 +45,72 @@ public final class ProductRepository {
         this.appContext = context.getApplicationContext();
     }
 
-    public void active(@NonNull Callback<List<ProductEntity>> callback,
+    /** Sellable products only — what the sale screen's catalog cache loads. */
+    public void active(@NonNull Callback<List<Product>> callback,
                         @Nullable FailureCallback onError) {
-        executor.execute(() -> run(() -> dao().active(), callback, onError));
+        executor.execute(() -> run(() -> toModels(dao().active()), callback, onError));
     }
 
-    public void all(@NonNull Callback<List<ProductEntity>> callback,
+    public void all(@NonNull Callback<List<Product>> callback,
                      @Nullable FailureCallback onError) {
-        executor.execute(() -> run(() -> dao().all(), callback, onError));
+        executor.execute(() -> run(() -> toModels(dao().all()), callback, onError));
     }
 
-    public void byId(long id, @NonNull Callback<ProductEntity> callback,
+    public void byId(long id, @NonNull Callback<Product> callback,
                       @Nullable FailureCallback onError) {
-        executor.execute(() -> run(() -> dao().byId(id), callback, onError));
+        executor.execute(() -> run(() -> toModel(dao().byId(id)), callback, onError));
     }
 
-    public void byBarcode(String barcode, @NonNull Callback<ProductEntity> callback,
+    public void byBarcode(String barcode, @NonNull Callback<Product> callback,
                            @Nullable FailureCallback onError) {
-        executor.execute(() -> run(() -> dao().byBarcode(barcode), callback, onError));
+        executor.execute(() -> run(() -> toModel(dao().byBarcode(barcode)), callback, onError));
     }
 
-    public void search(String query, @NonNull Callback<List<ProductEntity>> callback,
+    public void search(String query, boolean includeArchived,
+                        @NonNull Callback<List<Product>> callback,
                         @Nullable FailureCallback onError) {
         String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        executor.execute(() -> run(() -> dao().search(normalized), callback, onError));
+        executor.execute(() ->
+                run(() -> toModels(dao().search(normalized, includeArchived)), callback, onError));
     }
 
-    /** Inserts if {@code product.id == 0}, otherwise updates. Derives search_key. */
-    public void save(ProductEntity product, @Nullable Callback<ProductEntity> callback,
+    /**
+     * Inserts if {@code product.id == 0}, otherwise updates. Derives
+     * {@code search_key} from name and barcode, and — for new products only
+     * — {@code sort_order} as the current max plus one.
+     */
+    public void save(Product product, @Nullable Callback<Product> callback,
                       @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> {
+            ProductDao dao = dao();
             long now = System.currentTimeMillis();
-            product.searchKey = buildSearchKey(product.name, product.barcode);
-            product.updatedAt = now;
+            String searchKey = buildSearchKey(product.name, product.barcode);
+            String barcode = (product.barcode == null || product.barcode.isEmpty())
+                    ? null : product.barcode;
+            String unitLabel = product.unitLabel == null ? "" : product.unitLabel;
+
             if (product.id == 0) {
-                if (product.uid == null) {
-                    product.uid = UUID.randomUUID().toString();
-                }
-                product.createdAt = now;
-                product.id = dao().insert(product);
-            } else {
-                dao().update(product);
+                int nextSortOrder = dao.maxSortOrder() + 1;
+                ProductEntity entity = new ProductEntity(0, UUID.randomUUID().toString(),
+                        product.name, searchKey, nextSortOrder, barcode, unitLabel,
+                        product.price, true, 0L, product.archived, now, now);
+                entity.id = dao.insert(entity);
+                return toModel(entity);
             }
-            return product;
+
+            ProductEntity existing = dao.byId(product.id);
+            if (existing == null) {
+                throw new IllegalStateException("Product not found: " + product.id);
+            }
+            existing.name = product.name;
+            existing.searchKey = searchKey;
+            existing.barcode = barcode;
+            existing.unitLabel = unitLabel;
+            existing.price = product.price;
+            existing.archived = product.archived;
+            existing.updatedAt = now;
+            dao.update(existing);
+            return toModel(existing);
         }, callback, onError));
     }
 
@@ -95,6 +120,29 @@ public final class ProductRepository {
             dao().archive(id, System.currentTimeMillis());
             return null;
         }, callback, onError));
+    }
+
+    private static List<Product> toModels(List<ProductEntity> entities) {
+        List<Product> result = new ArrayList<>(entities.size());
+        for (ProductEntity entity : entities) {
+            result.add(toModel(entity));
+        }
+        return result;
+    }
+
+    @Nullable
+    private static Product toModel(@Nullable ProductEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+        Product product = new Product();
+        product.id = entity.id;
+        product.name = entity.name;
+        product.price = entity.price;
+        product.barcode = entity.barcode == null ? "" : entity.barcode;
+        product.unitLabel = entity.unitLabel == null ? "" : entity.unitLabel;
+        product.archived = entity.archived;
+        return product;
     }
 
     private static String buildSearchKey(String name, @Nullable String barcode) {
