@@ -44,7 +44,7 @@ public class HubActivity extends AppCompatActivity {
                 startActivity(new Intent(this, InventoryActivity.class)));
 
         b.btnReports.setOnClickListener(v ->
-                startActivity(new Intent(this, SalesHistoryActivity.class)));
+                startActivity(new Intent(this, ReportsActivity.class)));
 
         AccountSheet.attach(this, b.userChip.getRoot(), null);
     }

@@ -1,0 +1,146 @@
+package com.potential.pos.data.dao;
+
+import static org.junit.Assert.assertEquals;
+
+import android.content.Context;
+
+import androidx.room.Room;
+import androidx.test.core.app.ApplicationProvider;
+
+import com.potential.pos.data.PotentialDatabase;
+import com.potential.pos.data.entity.GoodsReceiptEntity;
+import com.potential.pos.data.entity.ProductEntity;
+import com.potential.pos.data.entity.StockBatchEntity;
+import com.potential.pos.money.Qty;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.util.List;
+
+/**
+ * Runs against a plain in-memory Room database (no SQLCipher) — see
+ * SaleDaoTest for why. Covers the expiry report's ranking rules.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class ReportDaoTest {
+
+    private static final int TODAY = 20260101;
+    private static final int WINDOW_END = 20260301;
+
+    private PotentialDatabase database;
+    private ReportDao reportDao;
+    private ProductDao productDao;
+    private StockDao stockDao;
+
+    @Before
+    public void setUp() {
+        Context context = ApplicationProvider.getApplicationContext();
+        database = Room.inMemoryDatabaseBuilder(context, PotentialDatabase.class)
+                .allowMainThreadQueries()
+                .build();
+        reportDao = database.reportDao();
+        productDao = database.productDao();
+        stockDao = database.stockDao();
+    }
+
+    @After
+    public void tearDown() {
+        database.close();
+    }
+
+    @Test
+    public void expiryReport_ranksByCostValue_notByDate() {
+        long productSoonButCheap = insertProduct("Cheap, expires soon");
+        receive(productSoonButCheap, 10, 100_000L, 20260110); // 9 days out, cost value 1,000
+        long productLaterButExpensive = insertProduct("Expensive, expires later");
+        receive(productLaterButExpensive, 5, 1_000_000L, 20260201); // 31 days out, cost value 5,000
+
+        List<ExpiryReportRow> rows = reportDao.expiryReport(WINDOW_END, TODAY);
+
+        assertEquals(2, rows.size());
+        assertEquals("Higher cost value must rank first despite expiring later",
+                productLaterButExpensive, rows.get(0).productId);
+        assertEquals(5000L, rows.get(0).costValue);
+        assertEquals(productSoonButCheap, rows.get(1).productId);
+        assertEquals(1000L, rows.get(1).costValue);
+    }
+
+    @Test
+    public void expiryReport_sortsAlreadyExpiredAboveUnexpired_regardlessOfValue() {
+        long expiredLowValue = insertProduct("Expired, low value");
+        receive(expiredLowValue, 1, 10_000L, 20251225); // already past TODAY, cost value 10
+        long unexpiredHighValue = insertProduct("Not expired, high value");
+        receive(unexpiredHighValue, 100, 1_000_000L, 20260115); // still ahead, cost value 100,000
+
+        List<ExpiryReportRow> rows = reportDao.expiryReport(WINDOW_END, TODAY);
+
+        assertEquals(2, rows.size());
+        assertEquals("An already-expired batch must sort first even though its value is far lower",
+                expiredLowValue, rows.get(0).productId);
+        assertEquals(10L, rows.get(0).costValue);
+        assertEquals(unexpiredHighValue, rows.get(1).productId);
+        assertEquals(100_000L, rows.get(1).costValue);
+    }
+
+    @Test
+    public void expiryReportTotals_matchesTheSumOfTheRows() {
+        long productA = insertProduct("A");
+        receive(productA, 10, 100_000L, 20260110);
+        long productB = insertProduct("B");
+        receive(productB, 5, 1_000_000L, 20260201);
+
+        List<ExpiryReportRow> rows = reportDao.expiryReport(WINDOW_END, TODAY);
+        ExpiryReportTotals totals = reportDao.expiryReportTotals(WINDOW_END);
+
+        long expectedQty = 0;
+        long expectedCost = 0;
+        long expectedRetail = 0;
+        for (ExpiryReportRow row : rows) {
+            expectedQty += row.qtyRemainingMilli;
+            expectedCost += row.costValue;
+            expectedRetail += row.retailValue;
+        }
+
+        assertEquals(expectedQty, totals.totalQtyMilli);
+        assertEquals(expectedCost, totals.totalCostValue);
+        assertEquals(expectedRetail, totals.totalRetailValue);
+    }
+
+    @Test
+    public void expiryReport_excludesBatchesOutsideTheWindowAndFullyConsumedBatches() {
+        long farFuture = insertProduct("Far future");
+        receive(farFuture, 10, 100_000L, 20270101); // outside the window entirely
+
+        long consumed = insertProduct("Fully consumed");
+        receive(consumed, 10, 100_000L, 20260110);
+        // Manually zero out its remaining quantity — nothing left at risk.
+        List<StockBatchEntity> batches = stockDao.batchesForProduct(consumed);
+        database.getOpenHelper().getWritableDatabase().execSQL(
+                "UPDATE stock_batch SET qty_remaining_milli = 0 WHERE id = " + batches.get(0).id);
+
+        List<ExpiryReportRow> rows = reportDao.expiryReport(WINDOW_END, TODAY);
+        assertEquals(0, rows.size());
+    }
+
+    private long insertProduct(String name) {
+        ProductEntity entity = new ProductEntity(0, "uid-" + System.nanoTime(), name,
+                name.toLowerCase(java.util.Locale.ROOT), 0, null, "pcs", 1000L, true, 0L,
+                0L, 0L, false, System.currentTimeMillis(), System.currentTimeMillis());
+        return productDao.insert(entity);
+    }
+
+    private void receive(long productId, long qtyWhole, long unitCostMilli, int expiryDate) {
+        GoodsReceiptEntity receipt = new GoodsReceiptEntity(0, "uid-" + System.nanoTime(),
+                "Supplier", 1L, System.currentTimeMillis(), TODAY, 0L, null);
+        StockBatchEntity line = new StockBatchEntity(0, "uid-" + System.nanoTime(), productId,
+                expiryDate, Qty.fromWhole(qtyWhole), Qty.fromWhole(qtyWhole), unitCostMilli,
+                System.currentTimeMillis(), TODAY, null);
+        stockDao.postReceipt(receipt, List.of(line));
+    }
+}

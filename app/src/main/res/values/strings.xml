@@ -110,6 +110,38 @@
     <string name="stock_history_type_missing">Missing</string>
     <string name="stock_history_type_found">Found</string>
 
+    <!-- Reports hub -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_expiry_title">Expiry</string>
+    <string name="reports_expiry_subtitle">Stock at risk, ranked by value</string>
+    <string name="reports_low_stock_title">Low stock</string>
+    <string name="reports_low_stock_subtitle">At or below reorder level</string>
+    <string name="reports_valuation_title">Stock valuation</string>
+    <string name="reports_valuation_subtitle">What the shelf is worth</string>
+    <string name="reports_sales_ranking_title">Product sales ranking</string>
+    <string name="reports_sales_ranking_subtitle">Best and fastest sellers</string>
+    <string name="reports_daily_summary_title">Daily summary</string>
+    <string name="reports_daily_summary_subtitle">Sales, tenders and rounding by day</string>
+
+    <!-- Expiry report -->
+    <string name="expiry_report_window_7">7d</string>
+    <string name="expiry_report_window_30">30d</string>
+    <string name="expiry_report_window_60">60d</string>
+    <string name="expiry_report_window_90">90d</string>
+    <string name="expiry_report_summary_units">Units at risk</string>
+    <string name="expiry_report_summary_cost">Cost value</string>
+    <string name="expiry_report_summary_retail">Retail value</string>
+    <string name="expiry_report_section_expired">Already expired</string>
+    <string name="expiry_report_section_expiring_soon">Expiring soon</string>
+    <string name="expiry_report_empty">No stock expiring in the next %1$d days</string>
+    <string name="expiry_report_days_expired">Expired %1$dd ago</string>
+    <string name="expiry_report_days_today">Expires today</string>
+    <string name="expiry_report_days_remaining">%1$dd left</string>
+    <string name="expiry_report_qty_label">Qty</string>
+    <string name="expiry_report_cost_label">Cost value</string>
+    <string name="expiry_report_retail_label">Retail value</string>
+    <string name="expiry_report_load_error">Could not load report</string>
+
     <!-- Goods receiving -->
     <string name="receiving_title">Goods receiving</string>
     <string name="receiving_reference_hint">Reference (optional) — where it came from</string>

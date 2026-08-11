@@ -10,6 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.potential.pos.data.dao.ProductDao;
 import com.potential.pos.data.dao.ReceivingDraftDao;
+import com.potential.pos.data.dao.ReportDao;
 import com.potential.pos.data.dao.SaleDao;
 import com.potential.pos.data.dao.SettingDao;
 import com.potential.pos.data.dao.StockDao;
@@ -69,6 +70,8 @@ public abstract class PotentialDatabase extends RoomDatabase {
     public abstract StockDao stockDao();
 
     public abstract ReceivingDraftDao receivingDraftDao();
+
+    public abstract ReportDao reportDao();
 
     /** Adds the user, product, sale, sale_line and sale_tender tables. */
     static final androidx.room.migration.Migration MIGRATION_1_2 =

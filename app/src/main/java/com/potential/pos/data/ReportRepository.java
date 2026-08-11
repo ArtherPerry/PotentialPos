@@ -1,0 +1,86 @@
+package com.potential.pos.data;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.potential.pos.data.dao.ExpiryReportTotals;
+import com.potential.pos.data.dao.ReportDao;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * See SettingRepository for the threading pattern this follows. Reports are
+ * OWNER ONLY — each report screen enforces that, not this class.
+ */
+public final class ReportRepository {
+
+    public interface Callback<T> {
+        void onResult(T result);
+    }
+
+    public interface FailureCallback {
+        void onError(Exception e);
+    }
+
+    private interface ThrowingSupplier<T> {
+        T get() throws Exception;
+    }
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Context appContext;
+
+    public ReportRepository(@NonNull Context context) {
+        this.appContext = context.getApplicationContext();
+    }
+
+    /** {@code windowDays} from today — e.g. 60 shows everything expiring in the next 60 days, plus anything already expired. */
+    public void expiryReport(int windowDays, @NonNull Callback<ExpiryReportResult> callback,
+                              @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> {
+            int today = businessDateFor(System.currentTimeMillis());
+            int windowEnd = addDays(today, windowDays);
+            ReportDao dao = dao();
+            ExpiryReportTotals totals = dao.expiryReportTotals(windowEnd);
+            return new ExpiryReportResult(dao.expiryReport(windowEnd, today), totals, today);
+        }, callback, onError));
+    }
+
+    private static int businessDateFor(long epochMillis) {
+        LocalDate date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
+                .toLocalDate();
+        return date.getYear() * 10000 + date.getMonthValue() * 100 + date.getDayOfMonth();
+    }
+
+    private static int addDays(int yyyymmdd, int days) {
+        LocalDate date = LocalDate.of(yyyymmdd / 10000, (yyyymmdd / 100) % 100, yyyymmdd % 100);
+        LocalDate shifted = date.plusDays(days);
+        return shifted.getYear() * 10000 + shifted.getMonthValue() * 100 + shifted.getDayOfMonth();
+    }
+
+    private <T> void run(ThrowingSupplier<T> action, @Nullable Callback<T> callback,
+                          @Nullable FailureCallback onError) {
+        try {
+            T result = action.get();
+            if (callback != null) {
+                mainHandler.post(() -> callback.onResult(result));
+            }
+        } catch (Exception e) {
+            if (onError != null) {
+                mainHandler.post(() -> onError.onError(e));
+            }
+        }
+    }
+
+    private ReportDao dao() throws DatabaseKeyException {
+        return PotentialDatabase.getInstance(appContext).reportDao();
+    }
+}
