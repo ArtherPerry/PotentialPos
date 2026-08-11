@@ -9,14 +9,20 @@ import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.potential.pos.data.dao.ProductDao;
+import com.potential.pos.data.dao.ReceivingDraftDao;
 import com.potential.pos.data.dao.SaleDao;
 import com.potential.pos.data.dao.SettingDao;
+import com.potential.pos.data.dao.StockDao;
 import com.potential.pos.data.dao.UserDao;
+import com.potential.pos.data.entity.GoodsReceiptEntity;
 import com.potential.pos.data.entity.ProductEntity;
+import com.potential.pos.data.entity.ReceivingDraftLineEntity;
 import com.potential.pos.data.entity.SaleEntity;
 import com.potential.pos.data.entity.SaleLineEntity;
 import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.data.entity.SettingEntity;
+import com.potential.pos.data.entity.StockBatchEntity;
+import com.potential.pos.data.entity.StockMovementEntity;
 import com.potential.pos.data.entity.UserEntity;
 
 import net.sqlcipher.database.SQLiteDatabase;
@@ -34,9 +40,13 @@ import net.sqlcipher.database.SupportFactory;
                 ProductEntity.class,
                 SaleEntity.class,
                 SaleLineEntity.class,
-                SaleTenderEntity.class
+                SaleTenderEntity.class,
+                StockBatchEntity.class,
+                StockMovementEntity.class,
+                GoodsReceiptEntity.class,
+                ReceivingDraftLineEntity.class
         },
-        version = 3,
+        version = 4,
         exportSchema = true)
 public abstract class PotentialDatabase extends RoomDatabase {
 
@@ -51,6 +61,10 @@ public abstract class PotentialDatabase extends RoomDatabase {
     public abstract ProductDao productDao();
 
     public abstract SaleDao saleDao();
+
+    public abstract StockDao stockDao();
+
+    public abstract ReceivingDraftDao receivingDraftDao();
 
     /** Adds the user, product, sale, sale_line and sale_tender tables. */
     static final androidx.room.migration.Migration MIGRATION_1_2 =
@@ -184,6 +198,108 @@ public abstract class PotentialDatabase extends RoomDatabase {
                 }
             };
 
+    /**
+     * Adds goods receiving: {@code stock_batch}, {@code stock_movement},
+     * {@code goods_receipt}, {@code receiving_draft_line}, and two new
+     * {@code product} columns (rebuilding the table rather than {@code ADD
+     * COLUMN DEFAULT} — see MIGRATION_2_3's note on why).
+     */
+    static final androidx.room.migration.Migration MIGRATION_3_4 =
+            new androidx.room.migration.Migration(3, 4) {
+                @Override
+                public void migrate(@NonNull SupportSQLiteDatabase db) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `product_new` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`name` TEXT NOT NULL, "
+                            + "`search_key` TEXT NOT NULL, "
+                            + "`sort_order` INTEGER NOT NULL, "
+                            + "`barcode` TEXT, "
+                            + "`unit_label` TEXT NOT NULL, "
+                            + "`price` INTEGER NOT NULL, "
+                            + "`tracks_expiry` INTEGER NOT NULL, "
+                            + "`reorder_level_milli` INTEGER NOT NULL, "
+                            + "`stock_qty_milli` INTEGER NOT NULL, "
+                            + "`avg_cost_milli` INTEGER NOT NULL, "
+                            + "`archived` INTEGER NOT NULL, "
+                            + "`created_at` INTEGER NOT NULL, "
+                            + "`updated_at` INTEGER NOT NULL)");
+
+                    db.execSQL("INSERT INTO `product_new` "
+                            + "(`id`, `uid`, `name`, `search_key`, `sort_order`, `barcode`, "
+                            + "`unit_label`, `price`, `tracks_expiry`, `reorder_level_milli`, "
+                            + "`stock_qty_milli`, `avg_cost_milli`, `archived`, `created_at`, "
+                            + "`updated_at`) "
+                            + "SELECT `id`, `uid`, `name`, `search_key`, `sort_order`, `barcode`, "
+                            + "`unit_label`, `price`, `tracks_expiry`, `reorder_level_milli`, "
+                            + "0, 0, `archived`, `created_at`, `updated_at` FROM `product`");
+
+                    db.execSQL("DROP TABLE `product`");
+                    db.execSQL("ALTER TABLE `product_new` RENAME TO `product`");
+
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS "
+                            + "`index_product_barcode` ON `product` (`barcode`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_product_search_key` ON `product` (`search_key`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_product_sort_order` ON `product` (`sort_order`)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_product_archived` ON `product` (`archived`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `stock_batch` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`product_id` INTEGER NOT NULL, "
+                            + "`expiry_date` INTEGER, "
+                            + "`qty_received_milli` INTEGER NOT NULL, "
+                            + "`qty_remaining_milli` INTEGER NOT NULL, "
+                            + "`unit_cost_milli` INTEGER NOT NULL, "
+                            + "`received_at` INTEGER NOT NULL, "
+                            + "`business_date` INTEGER NOT NULL, "
+                            + "`receipt_id` INTEGER)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_stock_batch_product_id_expiry_date` "
+                            + "ON `stock_batch` (`product_id`, `expiry_date`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `stock_movement` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`product_id` INTEGER NOT NULL, "
+                            + "`batch_id` INTEGER, "
+                            + "`type` TEXT NOT NULL, "
+                            + "`qty_milli` INTEGER NOT NULL, "
+                            + "`balance_after_milli` INTEGER NOT NULL, "
+                            + "`unit_cost_milli` INTEGER, "
+                            + "`ref_table` TEXT, "
+                            + "`ref_id` INTEGER, "
+                            + "`user_id` INTEGER NOT NULL, "
+                            + "`created_at` INTEGER NOT NULL, "
+                            + "`business_date` INTEGER NOT NULL, "
+                            + "`note` TEXT)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_stock_movement_product_id_created_at` "
+                            + "ON `stock_movement` (`product_id`, `created_at`)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `goods_receipt` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`reference` TEXT, "
+                            + "`user_id` INTEGER NOT NULL, "
+                            + "`received_at` INTEGER NOT NULL, "
+                            + "`business_date` INTEGER NOT NULL, "
+                            + "`total_cost` INTEGER NOT NULL, "
+                            + "`note` TEXT)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `receiving_draft_line` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`product_id` INTEGER NOT NULL, "
+                            + "`qty_milli` INTEGER NOT NULL, "
+                            + "`unit_cost_milli` INTEGER NOT NULL, "
+                            + "`expiry_date` INTEGER, "
+                            + "`created_at` INTEGER NOT NULL)");
+                }
+            };
+
     @NonNull
     public static PotentialDatabase getInstance(@NonNull Context context) throws DatabaseKeyException {
         PotentialDatabase result = instance;
@@ -198,7 +314,7 @@ public abstract class PotentialDatabase extends RoomDatabase {
                 SupportFactory factory = new SupportFactory(passphrase);
                 instance = Room.databaseBuilder(appContext, PotentialDatabase.class, DB_NAME)
                         .openHelperFactory(factory)
-                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                         .build();
             }
             return instance;

@@ -6,9 +6,11 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.potential.pos.R;
 import com.potential.pos.databinding.ItemProductRowBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.money.Kyat;
+import com.potential.pos.money.Qty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +47,12 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
         Product p = items.get(position);
         holder.b.rowName.setText(p.name);
         holder.b.rowPrice.setText(Kyat.format(p.price));
+
+        android.content.Context context = holder.b.getRoot().getContext();
+        holder.b.rowStock.setText(context.getString(R.string.product_row_stock,
+                Qty.format(p.stockQtyMilli)));
+        holder.b.rowStock.setTextColor(androidx.core.content.ContextCompat.getColor(context,
+                p.stockQtyMilli <= 0 ? R.color.danger : R.color.ink_soft));
 
         StringBuilder meta = new StringBuilder();
         if (p.barcode != null && !p.barcode.isEmpty()) {

@@ -10,12 +10,15 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.ShopQr;
+import com.potential.pos.data.StockRepository;
 import com.potential.pos.databinding.ActivityInventoryBinding;
 
 public class InventoryActivity extends AppCompatActivity {
 
     private ActivityInventoryBinding b;
+    private StockRepository stockRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +28,8 @@ public class InventoryActivity extends AppCompatActivity {
 
         getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.chrome));
         b.toolbar.setNavigationOnClickListener(v -> finish());
+
+        stockRepository = new StockRepository(this);
     }
 
     @Override
@@ -46,14 +51,26 @@ public class InventoryActivity extends AppCompatActivity {
                         : getString(R.string.inventory_qr_not_set),
                 new Intent(this, QrSetupActivity.class));
 
-        addComingSoon(getString(R.string.inventory_receiving_title),
-                getString(R.string.inventory_receiving_subtitle));
+        addRow(getString(R.string.inventory_receiving_title),
+                getString(R.string.inventory_receiving_subtitle), null,
+                new Intent(this, ReceivingActivity.class));
+
+        addActionRow(getString(R.string.inventory_recheck_stock_title),
+                getString(R.string.inventory_recheck_stock_subtitle), this::recheckStock);
+
         addComingSoon(getString(R.string.inventory_stock_adjustment_title),
                 getString(R.string.inventory_stock_adjustment_subtitle));
         addComingSoon(getString(R.string.inventory_stock_count_title),
                 getString(R.string.inventory_stock_count_subtitle));
         addComingSoon(getString(R.string.inventory_suppliers_title),
                 getString(R.string.inventory_suppliers_subtitle));
+    }
+
+    private void recheckStock() {
+        stockRepository.recalculateStock(unused -> Snackbar.make(b.getRoot(),
+                        R.string.inventory_recheck_stock_success, Snackbar.LENGTH_SHORT).show(),
+                error -> Snackbar.make(b.getRoot(), R.string.inventory_recheck_stock_error,
+                        Snackbar.LENGTH_LONG).show());
     }
 
     private void addRow(String title, String subtitle, String badge, Intent destination) {
@@ -69,6 +86,17 @@ public class InventoryActivity extends AppCompatActivity {
         }
 
         row.setOnClickListener(v -> startActivity(destination));
+        b.menuContainer.addView(row);
+    }
+
+    /** Same row shape as {@link #addRow}, but triggers an action instead of navigating. */
+    private void addActionRow(String title, String subtitle, Runnable action) {
+        View row = LayoutInflater.from(this)
+                .inflate(R.layout.item_menu_row, b.menuContainer, false);
+        ((TextView) row.findViewById(R.id.menuTitle)).setText(title);
+        ((TextView) row.findViewById(R.id.menuSubtitle)).setText(subtitle);
+
+        row.setOnClickListener(v -> action.run());
         b.menuContainer.addView(row);
     }
 

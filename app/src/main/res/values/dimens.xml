@@ -20,4 +20,7 @@
 
     <!-- Button corner radius used where it overrides the 12dp default in Button.Primary/Quiet -->
     <dimen name="button_corner_radius_large">14dp</dimen>
+
+    <!-- Fixed height so the product picker sheet's list scrolls within itself -->
+    <dimen name="receiving_picker_list_height">400dp</dimen>
 </resources>

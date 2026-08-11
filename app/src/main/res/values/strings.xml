@@ -60,12 +60,17 @@
     <string name="inventory_suppliers_title">Suppliers</string>
     <string name="inventory_suppliers_subtitle">Who you buy from</string>
     <string name="inventory_coming_soon_badge">Soon</string>
+    <string name="inventory_recheck_stock_title">Recheck stock</string>
+    <string name="inventory_recheck_stock_subtitle">Rebuild quantities from the ledger</string>
+    <string name="inventory_recheck_stock_success">Stock recalculated</string>
+    <string name="inventory_recheck_stock_error">Could not recalculate stock</string>
 
     <!-- Product list -->
     <string name="product_list_title">Products</string>
     <string name="product_list_search_hint">Search name or barcode</string>
     <string name="product_list_empty">No products yet. Tap + to add one.</string>
     <string name="product_list_add_cd">Add product</string>
+    <string name="product_row_stock">Qty %1$s</string>
 
     <!-- Product edit -->
     <string name="product_edit_default_title">Product</string>
@@ -75,6 +80,9 @@
     <string name="product_price_hint">Price (Ks)</string>
     <string name="product_barcode_hint">Barcode (optional)</string>
     <string name="product_unit_hint">Unit (optional)</string>
+    <string name="product_tracks_expiry_label">Tracks expiry</string>
+    <string name="product_reorder_level_hint">Reorder level (optional)</string>
+    <string name="product_reorder_level_invalid">Enter a whole number</string>
     <string name="product_archived_label">Archived (hidden from sale screen)</string>
     <string name="product_save">Save</string>
     <string name="product_name_required">Name is required</string>
@@ -84,6 +92,36 @@
     <string name="product_saved">Saved</string>
     <string name="product_load_error">Could not load this product</string>
     <string name="product_save_error">Could not save — try again</string>
+
+    <!-- Goods receiving -->
+    <string name="receiving_title">Goods receiving</string>
+    <string name="receiving_reference_hint">Reference (optional) — where it came from</string>
+    <string name="receiving_add_item_button">Add item</string>
+    <string name="receiving_empty_basket">No items yet. Tap Add item to begin.</string>
+    <string name="receiving_post_button">Post</string>
+    <string name="receiving_total_label">Total cost</string>
+    <string name="receiving_resume_message">You have %1$d items not yet posted.</string>
+    <string name="receiving_resume_action">Resume</string>
+    <string name="receiving_discard_action">Discard</string>
+    <string name="receiving_posted_message">Receipt posted</string>
+    <string name="receiving_post_error">Could not post — try again</string>
+    <string name="receiving_add_line_error">Could not add item — try again</string>
+    <string name="receiving_remove_line_error">Could not remove item — try again</string>
+    <string name="receiving_load_error">Could not load — try again</string>
+    <string name="receiving_picker_title">Pick a product</string>
+    <string name="receiving_add_line_title">Add stock</string>
+    <string name="receiving_add_line_confirm">Add</string>
+    <string name="receiving_qty_label">Quantity</string>
+    <string name="receiving_qty_invalid">Enter a valid quantity</string>
+    <string name="receiving_cost_label">Unit cost (Ks)</string>
+    <string name="receiving_cost_invalid">Enter a whole kyat amount</string>
+    <string name="receiving_expiry_label">Expiry date</string>
+    <string name="receiving_expiry_not_set">Not set</string>
+    <string name="receiving_expiry_required_message">This product is set to track expiry.</string>
+    <string name="receiving_expiry_edit_product">Edit this product\'s expiry setting</string>
+    <string name="receiving_line_meta_with_expiry">%1$s × %2$s · Exp %3$s</string>
+    <string name="receiving_line_meta_no_expiry">%1$s × %2$s</string>
+    <string name="receiving_remove_line_cd">Remove item</string>
 
     <!-- QR display (customer-facing) -->
     <string name="qr_display_image_cd">Payment QR code</string>

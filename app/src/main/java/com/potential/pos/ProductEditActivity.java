@@ -9,6 +9,7 @@ import com.potential.pos.data.ProductRepository;
 import com.potential.pos.databinding.ActivityProductEditBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.money.Kyat;
+import com.potential.pos.money.Qty;
 
 public class ProductEditActivity extends AppCompatActivity {
 
@@ -38,10 +39,15 @@ public class ProductEditActivity extends AppCompatActivity {
                     b.inputPrice.setText(String.valueOf(existing.price));
                     b.inputBarcode.setText(existing.barcode);
                     b.inputUnit.setText(existing.unitLabel);
+                    b.inputReorderLevel.setText(existing.reorderLevelMilli == 0
+                            ? "" : String.valueOf(existing.reorderLevelMilli / Qty.ONE));
+                    b.switchTracksExpiry.setChecked(existing.tracksExpiry);
                     b.switchArchived.setChecked(existing.archived);
                 }
             }, error -> Snackbar.make(b.getRoot(), R.string.product_load_error,
                     Snackbar.LENGTH_LONG).show());
+        } else {
+            b.switchTracksExpiry.setChecked(true);
         }
 
         b.btnSave.setOnClickListener(v -> save());
@@ -69,11 +75,24 @@ public class ProductEditActivity extends AppCompatActivity {
             return;
         }
 
+        String reorderLevelText = text(b.inputReorderLevel.getText());
+        long reorderLevelMilli;
+        try {
+            reorderLevelMilli = reorderLevelText.isEmpty() ? 0 : Qty.parse(reorderLevelText);
+            if (reorderLevelMilli < 0) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException e) {
+            b.inputReorderLevel.setError(getString(R.string.product_reorder_level_invalid));
+            b.inputReorderLevel.requestFocus();
+            return;
+        }
+
         String barcode = text(b.inputBarcode.getText());
         b.btnSave.setEnabled(false);
 
         if (barcode.isEmpty()) {
-            doSave(name, price, barcode);
+            doSave(name, price, barcode, reorderLevelMilli);
             return;
         }
 
@@ -83,7 +102,7 @@ public class ProductEditActivity extends AppCompatActivity {
                 b.inputBarcode.setError(getString(R.string.product_barcode_taken, clash.name));
                 b.inputBarcode.requestFocus();
             } else {
-                doSave(name, price, barcode);
+                doSave(name, price, barcode, reorderLevelMilli);
             }
         }, error -> {
             b.btnSave.setEnabled(true);
@@ -91,13 +110,15 @@ public class ProductEditActivity extends AppCompatActivity {
         });
     }
 
-    private void doSave(String name, long price, String barcode) {
+    private void doSave(String name, long price, String barcode, long reorderLevelMilli) {
         Product product = new Product();
         product.id = productId;
         product.name = name;
         product.price = price;
         product.barcode = barcode;
         product.unitLabel = text(b.inputUnit.getText());
+        product.reorderLevelMilli = reorderLevelMilli;
+        product.tracksExpiry = b.switchTracksExpiry.isChecked();
         product.archived = b.switchArchived.isChecked();
 
         productRepository.save(product, saved -> {

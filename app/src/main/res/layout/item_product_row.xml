@@ -36,11 +36,26 @@
             tools:text="8851234567890" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/rowPrice"
-        style="@style/Text.Numeric.Price"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/accent"
-        tools:text="500" />
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/rowPrice"
+            style="@style/Text.Numeric.Price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/accent"
+            tools:text="500" />
+
+        <TextView
+            android:id="@+id/rowStock"
+            style="@style/Text.Numeric.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            tools:text="Qty 12" />
+    </LinearLayout>
 </LinearLayout>

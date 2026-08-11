@@ -51,6 +51,20 @@ public class ProductEntity {
     @ColumnInfo(name = "reorder_level_milli")
     public long reorderLevelMilli;
 
+    /**
+     * Denormalised cache, maintained only by the stock subsystem inside the
+     * same transaction as a {@code stock_movement} insert — see
+     * {@code StockDao} and {@code RecalculateStockUseCase}. Never written by
+     * {@code ProductRepository.save()}. If this ever disagrees with the
+     * ledger, the ledger wins.
+     */
+    @ColumnInfo(name = "stock_qty_milli")
+    public long stockQtyMilli;
+
+    /** Moving weighted average cost, milli-kyat per selling unit. Same ownership rule as stockQtyMilli. */
+    @ColumnInfo(name = "avg_cost_milli")
+    public long avgCostMilli;
+
     public boolean archived;
 
     @ColumnInfo(name = "created_at")
@@ -62,8 +76,8 @@ public class ProductEntity {
     public ProductEntity(long id, @NonNull String uid, @NonNull String name,
                           @NonNull String searchKey, int sortOrder, @Nullable String barcode,
                           @NonNull String unitLabel, long price, boolean tracksExpiry,
-                          long reorderLevelMilli, boolean archived, long createdAt,
-                          long updatedAt) {
+                          long reorderLevelMilli, long stockQtyMilli, long avgCostMilli,
+                          boolean archived, long createdAt, long updatedAt) {
         this.id = id;
         this.uid = uid;
         this.name = name;
@@ -74,6 +88,8 @@ public class ProductEntity {
         this.price = price;
         this.tracksExpiry = tracksExpiry;
         this.reorderLevelMilli = reorderLevelMilli;
+        this.stockQtyMilli = stockQtyMilli;
+        this.avgCostMilli = avgCostMilli;
         this.archived = archived;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;

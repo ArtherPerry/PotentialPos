@@ -93,7 +93,8 @@ public final class ProductRepository {
                 int nextSortOrder = dao.maxSortOrder() + 1;
                 ProductEntity entity = new ProductEntity(0, UUID.randomUUID().toString(),
                         product.name, searchKey, nextSortOrder, barcode, unitLabel,
-                        product.price, true, 0L, product.archived, now, now);
+                        product.price, product.tracksExpiry, product.reorderLevelMilli, 0L, 0L,
+                        product.archived, now, now);
                 entity.id = dao.insert(entity);
                 return toModel(entity);
             }
@@ -107,8 +108,12 @@ public final class ProductRepository {
             existing.barcode = barcode;
             existing.unitLabel = unitLabel;
             existing.price = product.price;
+            existing.tracksExpiry = product.tracksExpiry;
+            existing.reorderLevelMilli = product.reorderLevelMilli;
             existing.archived = product.archived;
             existing.updatedAt = now;
+            // stockQtyMilli / avgCostMilli are never touched here — the stock
+            // subsystem owns them exclusively, inside a posted transaction.
             dao.update(existing);
             return toModel(existing);
         }, callback, onError));
@@ -142,6 +147,10 @@ public final class ProductRepository {
         product.barcode = entity.barcode == null ? "" : entity.barcode;
         product.unitLabel = entity.unitLabel == null ? "" : entity.unitLabel;
         product.archived = entity.archived;
+        product.tracksExpiry = entity.tracksExpiry;
+        product.reorderLevelMilli = entity.reorderLevelMilli;
+        product.stockQtyMilli = entity.stockQtyMilli;
+        product.avgCostMilli = entity.avgCostMilli;
         return product;
     }
 
