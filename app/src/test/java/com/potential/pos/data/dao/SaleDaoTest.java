@@ -2,6 +2,7 @@ package com.potential.pos.data.dao;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -11,10 +12,15 @@ import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.potential.pos.data.PotentialDatabase;
+import com.potential.pos.data.entity.GoodsReceiptEntity;
+import com.potential.pos.data.entity.ProductEntity;
 import com.potential.pos.data.entity.SaleEntity;
 import com.potential.pos.data.entity.SaleLineEntity;
 import com.potential.pos.data.entity.SaleTenderEntity;
+import com.potential.pos.data.entity.StockBatchEntity;
+import com.potential.pos.data.entity.StockMovementEntity;
 import com.potential.pos.data.entity.UserEntity;
+import com.potential.pos.money.Qty;
 
 import org.junit.After;
 import org.junit.Before;
@@ -23,6 +29,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -41,6 +48,8 @@ public class SaleDaoTest {
 
     private PotentialDatabase database;
     private SaleDao saleDao;
+    private StockDao stockDao;
+    private ProductDao productDao;
 
     @Before
     public void setUp() {
@@ -49,6 +58,8 @@ public class SaleDaoTest {
                 .allowMainThreadQueries()
                 .build();
         saleDao = database.saleDao();
+        stockDao = database.stockDao();
+        productDao = database.productDao();
 
         // historyForDate joins to `user` for the cashier's name, so every
         // sale built below (userId = 1L) and every refund (userId = 9L,
@@ -264,6 +275,152 @@ public class SaleDaoTest {
         long net = grossReceived - summary.refundTotal;
         assertEquals(3500L, grossReceived);
         assertEquals(2500L, net);
+    }
+
+    @Test
+    public void recordSale_spanningTwoBatches_writesTwoMovementsAndEmptiesTheFirst() {
+        long productId = insertProduct("Rice", false);
+        stockDao.postReceipt(newReceipt(),
+                List.of(newBatchLine(productId, Qty.fromWhole(10), 300_000L, null)));
+        stockDao.postReceipt(newReceipt(),
+                List.of(newBatchLine(productId, Qty.fromWhole(10), 350_000L, null)));
+        List<StockBatchEntity> batches = stockDao.batchesForProduct(productId);
+        long firstBatchId = batches.get(0).id;
+        long secondBatchId = batches.get(1).id;
+
+        SaleLineEntity saleLine = new SaleLineEntity(0, 0, 0, productId, "Rice",
+                Qty.fromWhole(15), 500L, 7500L);
+        saleDao.recordSale(newSale(7500L, 7500L), List.of(saleLine),
+                List.of(newCashTender(7500L, 7500L, 0L)));
+
+        List<StockMovementEntity> saleMovements =
+                movementsOfType(stockDao.movementsForProduct(productId), StockMovementEntity.TYPE_SALE);
+        assertEquals(2, saleMovements.size());
+        assertEquals(Long.valueOf(firstBatchId), saleMovements.get(0).batchId);
+        assertEquals(-Qty.fromWhole(10), saleMovements.get(0).qtyMilli);
+        assertEquals(Long.valueOf(secondBatchId), saleMovements.get(1).batchId);
+        assertEquals(-Qty.fromWhole(5), saleMovements.get(1).qtyMilli);
+
+        StockBatchEntity firstAfter = batchById(productId, firstBatchId);
+        StockBatchEntity secondAfter = batchById(productId, secondBatchId);
+        assertEquals(0L, firstAfter.qtyRemainingMilli);
+        assertEquals(Qty.fromWhole(5), secondAfter.qtyRemainingMilli);
+
+        assertEquals(Qty.fromWhole(5), productDao.byId(productId).stockQtyMilli);
+    }
+
+    @Test
+    public void recordSale_fefoPicksSoonestExpiringBatch_notOldestReceived() {
+        long productId = insertProduct("Yogurt", true);
+        // Received first, but expires later.
+        stockDao.postReceipt(newReceipt(),
+                List.of(newBatchLine(productId, Qty.fromWhole(10), 300_000L, 20261231)));
+        // Received second, but expires sooner — this is the one FEFO must pick.
+        stockDao.postReceipt(newReceipt(),
+                List.of(newBatchLine(productId, Qty.fromWhole(10), 300_000L, 20260901)));
+        List<StockBatchEntity> batches = stockDao.batchesForProduct(productId);
+        long receivedFirstBatchId = batches.get(0).id;
+        long expiresSoonerBatchId = batches.get(1).id;
+
+        SaleLineEntity saleLine = new SaleLineEntity(0, 0, 0, productId, "Yogurt",
+                Qty.fromWhole(4), 500L, 2000L);
+        saleDao.recordSale(newSale(2000L, 2000L), List.of(saleLine),
+                List.of(newCashTender(2000L, 2000L, 0L)));
+
+        List<StockMovementEntity> saleMovements =
+                movementsOfType(stockDao.movementsForProduct(productId), StockMovementEntity.TYPE_SALE);
+        assertEquals(1, saleMovements.size());
+        assertEquals(Long.valueOf(expiresSoonerBatchId), saleMovements.get(0).batchId);
+
+        assertEquals(Qty.fromWhole(10), batchById(productId, receivedFirstBatchId).qtyRemainingMilli);
+        assertEquals(Qty.fromWhole(6), batchById(productId, expiresSoonerBatchId).qtyRemainingMilli);
+    }
+
+    @Test
+    public void recordSale_exceedingAvailableStock_succeedsWithBatchlessMovementAndGoesNegative() {
+        long productId = insertProduct("Milk", false);
+        stockDao.postReceipt(newReceipt(),
+                List.of(newBatchLine(productId, Qty.fromWhole(5), 500_000L, null)));
+
+        SaleLineEntity saleLine = new SaleLineEntity(0, 0, 0, productId, "Milk",
+                Qty.fromWhole(8), 700L, 5600L);
+        SaleEntity recorded = saleDao.recordSale(newSale(5600L, 5600L), List.of(saleLine),
+                List.of(newCashTender(5600L, 5600L, 0L)));
+        assertTrue(recorded.id > 0);
+
+        List<StockMovementEntity> saleMovements =
+                movementsOfType(stockDao.movementsForProduct(productId), StockMovementEntity.TYPE_SALE);
+        assertEquals(2, saleMovements.size());
+        assertTrue(saleMovements.get(0).batchId != null);
+        assertEquals(-Qty.fromWhole(5), saleMovements.get(0).qtyMilli);
+        assertNull(saleMovements.get(1).batchId);
+        assertEquals(-Qty.fromWhole(3), saleMovements.get(1).qtyMilli);
+
+        assertEquals(-Qty.fromWhole(3), productDao.byId(productId).stockQtyMilli);
+    }
+
+    @Test
+    public void refund_returnsStockToOriginatingBatch() {
+        long productId = insertProduct("Soap", false);
+        stockDao.postReceipt(newReceipt(),
+                List.of(newBatchLine(productId, Qty.fromWhole(10), 200_000L, null)));
+        long batchId = stockDao.batchesForProduct(productId).get(0).id;
+
+        SaleLineEntity saleLine = new SaleLineEntity(0, 0, 0, productId, "Soap",
+                Qty.fromWhole(4), 300L, 1200L);
+        SaleEntity sale = saleDao.recordSale(newSale(1200L, 1200L), List.of(saleLine),
+                List.of(newCashTender(1200L, 1200L, 0L)));
+        assertEquals(Qty.fromWhole(6), batchById(productId, batchId).qtyRemainingMilli);
+
+        saleDao.refund(sale.id, 9L, "Customer return", System.currentTimeMillis(), BUSINESS_DATE);
+
+        assertEquals(Qty.fromWhole(10), batchById(productId, batchId).qtyRemainingMilli);
+
+        List<StockMovementEntity> returnMovements = movementsOfType(
+                stockDao.movementsForProduct(productId), StockMovementEntity.TYPE_SALE_RETURN);
+        assertEquals(1, returnMovements.size());
+        assertEquals(Qty.fromWhole(4), returnMovements.get(0).qtyMilli);
+        assertEquals(Long.valueOf(batchId), returnMovements.get(0).batchId);
+
+        assertEquals(Qty.fromWhole(10), productDao.byId(productId).stockQtyMilli);
+    }
+
+    private long insertProduct(String name, boolean tracksExpiry) {
+        ProductEntity entity = new ProductEntity(0, "uid-" + System.nanoTime(), name,
+                name.toLowerCase(java.util.Locale.ROOT), 0, null, "pcs", 1000L, tracksExpiry, 0L,
+                0L, 0L, false, System.currentTimeMillis(), System.currentTimeMillis());
+        return productDao.insert(entity);
+    }
+
+    private static StockBatchEntity newBatchLine(long productId, long qtyMilli, long unitCostMilli,
+                                                  Integer expiryDate) {
+        return new StockBatchEntity(0, "uid-" + System.nanoTime(), productId, expiryDate, qtyMilli,
+                qtyMilli, unitCostMilli, System.currentTimeMillis(), BUSINESS_DATE, null);
+    }
+
+    private static GoodsReceiptEntity newReceipt() {
+        return new GoodsReceiptEntity(0, "uid-" + System.nanoTime(), "Supplier A", 1L,
+                System.currentTimeMillis(), BUSINESS_DATE, 0L, null);
+    }
+
+    private static List<StockMovementEntity> movementsOfType(List<StockMovementEntity> movements,
+                                                               String type) {
+        List<StockMovementEntity> result = new ArrayList<>();
+        for (StockMovementEntity movement : movements) {
+            if (type.equals(movement.type)) {
+                result.add(movement);
+            }
+        }
+        return result;
+    }
+
+    private StockBatchEntity batchById(long productId, long batchId) {
+        for (StockBatchEntity batch : stockDao.batchesForProduct(productId)) {
+            if (batch.id == batchId) {
+                return batch;
+            }
+        }
+        throw new AssertionError("Batch " + batchId + " not found for product " + productId);
     }
 
     private static SaleEntity newSale(long subtotal, long total) {

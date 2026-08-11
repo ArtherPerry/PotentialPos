@@ -5,9 +5,12 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
 
+import com.potential.pos.data.FefoAllocation;
 import com.potential.pos.data.entity.SaleEntity;
 import com.potential.pos.data.entity.SaleLineEntity;
 import com.potential.pos.data.entity.SaleTenderEntity;
+import com.potential.pos.data.entity.StockBatchEntity;
+import com.potential.pos.data.entity.StockMovementEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +29,9 @@ public abstract class SaleDao {
     @Insert
     abstract void insertTenders(List<SaleTenderEntity> tenders);
 
+    @Insert
+    abstract long insertMovement(StockMovementEntity movement);
+
     @Query("SELECT COALESCE(MAX(receipt_seq), 0) FROM sale WHERE business_date = :businessDate")
     abstract int maxSequenceForBusinessDate(int businessDate);
 
@@ -43,6 +49,33 @@ public abstract class SaleDao {
 
     @Query("UPDATE sale SET status = :status WHERE id = :id")
     abstract void updateStatus(long id, String status);
+
+    @Query("SELECT stock_qty_milli, avg_cost_milli, tracks_expiry FROM product WHERE id = :productId")
+    abstract ProductStockSnapshot currentStock(long productId);
+
+    @Query("UPDATE product SET stock_qty_milli = :qtyMilli, avg_cost_milli = :avgCostMilli "
+            + "WHERE id = :productId")
+    abstract void updateStockCache(long productId, long qtyMilli, long avgCostMilli);
+
+    @Query("SELECT * FROM stock_batch WHERE product_id = :productId AND qty_remaining_milli > 0 "
+            + "ORDER BY expiry_date ASC, id ASC")
+    abstract List<StockBatchEntity> batchesForFefoDeduction(long productId);
+
+    @Query("SELECT * FROM stock_batch WHERE product_id = :productId AND qty_remaining_milli > 0 "
+            + "ORDER BY id ASC")
+    abstract List<StockBatchEntity> batchesForFifoDeduction(long productId);
+
+    @Query("UPDATE stock_batch SET qty_remaining_milli = qty_remaining_milli - :amount "
+            + "WHERE id = :batchId")
+    abstract void decrementBatchRemaining(long batchId, long amount);
+
+    @Query("UPDATE stock_batch SET qty_remaining_milli = qty_remaining_milli + :amount "
+            + "WHERE id = :batchId")
+    abstract void incrementBatchRemaining(long batchId, long amount);
+
+    @Query("SELECT * FROM stock_movement WHERE ref_table = 'sale' AND ref_id = :saleId "
+            + "AND type = 'SALE' ORDER BY id ASC")
+    abstract List<StockMovementEntity> saleMovementsForSale(long saleId);
 
     /**
      * One row per sale for the given business date, newest first, each
@@ -91,7 +124,8 @@ public abstract class SaleDao {
      * quantity and totals flip sign, so line_total = qty * unit_price still
      * holds), and the original flipped to {@code REFUNDED}. Reuses
      * {@link #recordSale} so the refund gets its own receipt number from the
-     * same sequencing.
+     * same sequencing. Stock is returned by mirroring the original sale's
+     * own {@code SALE} movements — see {@link #returnStockForRefund}.
      *
      * <p>The already-refunded check happens here, against the row as it
      * exists in this transaction — not against whatever the caller had on
@@ -135,9 +169,40 @@ public abstract class SaleDao {
                     negatedTendered, negatedChange, tender.reference));
         }
 
+        // recordSale does not deduct stock for a REFUND_OF row (only for
+        // COMPLETED) — the return below is deliberate, separate logic.
         SaleEntity recorded = recordSale(refundSale, refundLines, refundTenders);
+        returnStockForRefund(originalSaleId, recorded);
         updateStatus(originalSaleId, SaleEntity.STATUS_REFUNDED);
         return recorded;
+    }
+
+    /**
+     * Writes a {@code SALE_RETURN} movement for every {@code SALE} movement
+     * the original sale made, mirroring it exactly: same batch (when known),
+     * positive quantity. Never creates a new batch — an invented expiry
+     * date is worse than none — so a batch-less original sale movement
+     * returns as a batch-less return movement too.
+     */
+    private void returnStockForRefund(long originalSaleId, SaleEntity refundSale) {
+        for (StockMovementEntity original : saleMovementsForSale(originalSaleId)) {
+            long returnQty = -original.qtyMilli;
+            ProductStockSnapshot snapshot = currentStock(original.productId);
+            long avgCost = snapshot != null ? snapshot.avgCostMilli : 0L;
+            long newQty = (snapshot != null ? snapshot.stockQtyMilli : 0L) + returnQty;
+
+            if (original.batchId != null) {
+                incrementBatchRemaining(original.batchId, returnQty);
+            }
+
+            StockMovementEntity returnMovement = new StockMovementEntity(0,
+                    UUID.randomUUID().toString(), original.productId, original.batchId,
+                    StockMovementEntity.TYPE_SALE_RETURN, returnQty, newQty, null, "sale",
+                    refundSale.id, refundSale.userId, refundSale.completedAt,
+                    refundSale.businessDate, null);
+            insertMovement(returnMovement);
+            updateStockCache(original.productId, newQty, avgCost);
+        }
     }
 
     /**
@@ -149,6 +214,15 @@ public abstract class SaleDao {
      * moment any row is missing (a deletion, an inconsistently-counted
      * refund), and reuse means a unique-constraint failure on
      * {@code receipt_no}. {@code MAX} only ever goes up.
+     *
+     * <p>For a {@code COMPLETED} sale only, also deducts stock per line —
+     * FEFO for a tracks_expiry product, oldest-received-first otherwise,
+     * spanning batches when the first does not cover the quantity. Stock
+     * running out never blocks the sale: once every batch is exhausted the
+     * remainder is written as one batch-less movement and
+     * {@code product.stock_qty_milli} goes negative. A {@code REFUND_OF}
+     * row (status is never {@code COMPLETED}) skips this — see
+     * {@link #refund} for how refunds return stock instead.
      */
     @Transaction
     public SaleEntity recordSale(SaleEntity sale, List<SaleLineEntity> lines,
@@ -172,6 +246,36 @@ public abstract class SaleDao {
         }
         insertTenders(tenders);
 
+        if (SaleEntity.STATUS_COMPLETED.equals(sale.status)) {
+            for (SaleLineEntity line : lines) {
+                deductStockForSale(line, sale);
+            }
+        }
+
         return sale;
+    }
+
+    private void deductStockForSale(SaleLineEntity line, SaleEntity sale) {
+        ProductStockSnapshot snapshot = currentStock(line.productId);
+        long runningQty = snapshot != null ? snapshot.stockQtyMilli : 0L;
+        long avgCost = snapshot != null ? snapshot.avgCostMilli : 0L;
+        boolean tracksExpiry = snapshot != null && snapshot.tracksExpiry;
+
+        List<StockBatchEntity> batches = tracksExpiry
+                ? batchesForFefoDeduction(line.productId)
+                : batchesForFifoDeduction(line.productId);
+
+        for (FefoAllocation allocation : FefoAllocation.allocate(batches, line.qtyMilli)) {
+            if (allocation.batchId != null) {
+                decrementBatchRemaining(allocation.batchId, allocation.qtyMilli);
+            }
+            runningQty -= allocation.qtyMilli;
+            StockMovementEntity movement = new StockMovementEntity(0, UUID.randomUUID().toString(),
+                    line.productId, allocation.batchId, StockMovementEntity.TYPE_SALE,
+                    -allocation.qtyMilli, runningQty, null, "sale", sale.id, sale.userId,
+                    sale.completedAt, sale.businessDate, null);
+            insertMovement(movement);
+            updateStockCache(line.productId, runningQty, avgCost);
+        }
     }
 }

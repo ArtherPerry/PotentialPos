@@ -22,6 +22,8 @@ import com.potential.pos.data.entity.SaleLineEntity;
 import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.data.entity.SettingEntity;
 import com.potential.pos.data.entity.StockBatchEntity;
+import com.potential.pos.data.entity.StockCountEntity;
+import com.potential.pos.data.entity.StockCountLineEntity;
 import com.potential.pos.data.entity.StockMovementEntity;
 import com.potential.pos.data.entity.UserEntity;
 
@@ -44,9 +46,11 @@ import net.sqlcipher.database.SupportFactory;
                 StockBatchEntity.class,
                 StockMovementEntity.class,
                 GoodsReceiptEntity.class,
-                ReceivingDraftLineEntity.class
+                ReceivingDraftLineEntity.class,
+                StockCountEntity.class,
+                StockCountLineEntity.class
         },
-        version = 4,
+        version = 5,
         exportSchema = true)
 public abstract class PotentialDatabase extends RoomDatabase {
 
@@ -300,6 +304,36 @@ public abstract class PotentialDatabase extends RoomDatabase {
                 }
             };
 
+    /** Adds stock counting: {@code stock_count} and {@code stock_count_line}. */
+    static final androidx.room.migration.Migration MIGRATION_4_5 =
+            new androidx.room.migration.Migration(4, 5) {
+                @Override
+                public void migrate(@NonNull SupportSQLiteDatabase db) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `stock_count` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`uid` TEXT NOT NULL, "
+                            + "`started_at` INTEGER NOT NULL, "
+                            + "`completed_at` INTEGER, "
+                            + "`business_date` INTEGER NOT NULL, "
+                            + "`user_id` INTEGER NOT NULL, "
+                            + "`status` TEXT NOT NULL, "
+                            + "`scope` TEXT NOT NULL, "
+                            + "`note` TEXT)");
+
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `stock_count_line` ("
+                            + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                            + "`stock_count_id` INTEGER NOT NULL, "
+                            + "`product_id` INTEGER NOT NULL, "
+                            + "`system_qty_milli` INTEGER NOT NULL, "
+                            + "`counted_qty_milli` INTEGER, "
+                            + "`variance_milli` INTEGER, "
+                            + "`counted_at` INTEGER)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS "
+                            + "`index_stock_count_line_stock_count_id` "
+                            + "ON `stock_count_line` (`stock_count_id`)");
+                }
+            };
+
     @NonNull
     public static PotentialDatabase getInstance(@NonNull Context context) throws DatabaseKeyException {
         PotentialDatabase result = instance;
@@ -314,7 +348,7 @@ public abstract class PotentialDatabase extends RoomDatabase {
                 SupportFactory factory = new SupportFactory(passphrase);
                 instance = Room.databaseBuilder(appContext, PotentialDatabase.class, DB_NAME)
                         .openHelperFactory(factory)
-                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                         .build();
             }
             return instance;

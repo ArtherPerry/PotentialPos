@@ -16,22 +16,23 @@ import androidx.room.PrimaryKey;
 @Entity(tableName = "stock_movement", indices = {@Index({"product_id", "created_at"})})
 public class StockMovementEntity {
 
-    /** The only type written in this phase. */
     public static final String TYPE_RECEIVE = "RECEIVE";
+    public static final String TYPE_SALE = "SALE";
+    public static final String TYPE_SALE_RETURN = "SALE_RETURN";
+    public static final String TYPE_COUNT_CORRECTION = "COUNT_CORRECTION";
+
+    /** Stock adjustment reasons — required, never buried in the note. Decreases. */
+    public static final String TYPE_EXPIRED = "EXPIRED";
+    public static final String TYPE_DAMAGED = "DAMAGED";
+    public static final String TYPE_STAFF_USE = "STAFF_USE";
+    public static final String TYPE_MISSING = "MISSING";
+    /** Stock adjustment reason — the only increase. A count turned up stock written off in error. */
+    public static final String TYPE_FOUND = "FOUND";
 
     /** Reserved for later phases — defined now so movement rows written today already fit the enum. */
     public static final String TYPE_OPENING = "OPENING";
     public static final String TYPE_PURCHASE_RETURN = "PURCHASE_RETURN";
-    public static final String TYPE_SALE = "SALE";
     public static final String TYPE_SALE_VOID = "SALE_VOID";
-    public static final String TYPE_SALE_RETURN = "SALE_RETURN";
-    public static final String TYPE_COUNT_CORRECTION = "COUNT_CORRECTION";
-    public static final String TYPE_SPOILAGE = "SPOILAGE";
-    public static final String TYPE_DAMAGE = "DAMAGE";
-    public static final String TYPE_STAFF_USE = "STAFF_USE";
-    public static final String TYPE_THEFT = "THEFT";
-    public static final String TYPE_ADJUSTMENT_IN = "ADJUSTMENT_IN";
-    public static final String TYPE_ADJUSTMENT_OUT = "ADJUSTMENT_OUT";
 
     @PrimaryKey(autoGenerate = true)
     public long id;
