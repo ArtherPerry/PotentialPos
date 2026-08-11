@@ -97,4 +97,55 @@ public interface ReportDao {
             + "FROM product "
             + "WHERE stock_qty_milli > 0")
     StockValuationTotals stockValuationTotals();
+
+    /**
+     * Net units, revenue and margin per product over a date range,
+     * inclusive of both ends. Deliberately applies NO status filter: a
+     * completed sale later refunded keeps {@code status = REFUNDED} but its
+     * {@code sale_line} rows are never edited (append-only), and the
+     * matching {@code REFUND_OF} row carries negated {@code qty_milli}/
+     * {@code line_total}. Summing every row in range therefore nets a
+     * refund against its original automatically. Filtering to
+     * {@code status = 'COMPLETED'} only — excluding the now-{@code
+     * REFUNDED} original — and then separately subtracting the refund
+     * would double-subtract it; filtering out {@code REFUND_OF} rows
+     * without subtracting anything would ignore the refund entirely. Cost
+     * of goods sold uses the product's CURRENT {@code avg_cost_milli} —
+     * {@code sale_line} has no per-line unit cost column, so a past sale's
+     * margin here reflects today's cost, not the cost at the time of sale.
+     */
+    @Query("SELECT product.id AS productId, product.name AS productName, "
+            + "COALESCE(SUM(sale_line.qty_milli), 0) AS unitsSoldMilli, "
+            + "COALESCE(SUM(sale_line.line_total), 0) AS revenue, "
+            + "COALESCE((SUM(sale_line.qty_milli) * product.avg_cost_milli) / 1000000, 0) AS cogs, "
+            + "COALESCE(SUM(sale_line.line_total) "
+            + "  - (SUM(sale_line.qty_milli) * product.avg_cost_milli) / 1000000, 0) AS marginAmount, "
+            + "CASE WHEN SUM(sale_line.line_total) = 0 THEN 0.0 ELSE "
+            + "  (100.0 * (SUM(sale_line.line_total) "
+            + "    - (SUM(sale_line.qty_milli) * product.avg_cost_milli) / 1000000)) "
+            + "  / SUM(sale_line.line_total) END AS marginPercent "
+            + "FROM sale_line JOIN sale ON sale.id = sale_line.sale_id "
+            + "JOIN product ON product.id = sale_line.product_id "
+            + "WHERE sale.business_date BETWEEN :startDate AND :endDate "
+            + "GROUP BY product.id, product.name "
+            + "ORDER BY revenue DESC")
+    List<ProductSalesRankingRow> salesRankingByRevenue(int startDate, int endDate);
+
+    /** Same rows as {@link #salesRankingByRevenue}, ranked by units instead — the two disagree. */
+    @Query("SELECT product.id AS productId, product.name AS productName, "
+            + "COALESCE(SUM(sale_line.qty_milli), 0) AS unitsSoldMilli, "
+            + "COALESCE(SUM(sale_line.line_total), 0) AS revenue, "
+            + "COALESCE((SUM(sale_line.qty_milli) * product.avg_cost_milli) / 1000000, 0) AS cogs, "
+            + "COALESCE(SUM(sale_line.line_total) "
+            + "  - (SUM(sale_line.qty_milli) * product.avg_cost_milli) / 1000000, 0) AS marginAmount, "
+            + "CASE WHEN SUM(sale_line.line_total) = 0 THEN 0.0 ELSE "
+            + "  (100.0 * (SUM(sale_line.line_total) "
+            + "    - (SUM(sale_line.qty_milli) * product.avg_cost_milli) / 1000000)) "
+            + "  / SUM(sale_line.line_total) END AS marginPercent "
+            + "FROM sale_line JOIN sale ON sale.id = sale_line.sale_id "
+            + "JOIN product ON product.id = sale_line.product_id "
+            + "WHERE sale.business_date BETWEEN :startDate AND :endDate "
+            + "GROUP BY product.id, product.name "
+            + "ORDER BY unitsSoldMilli DESC")
+    List<ProductSalesRankingRow> salesRankingByUnits(int startDate, int endDate);
 }

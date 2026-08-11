@@ -164,6 +164,21 @@
     <string name="stock_valuation_retail_value_label">Retail value</string>
     <string name="stock_valuation_load_error">Could not load report</string>
 
+    <!-- Product sales ranking report -->
+    <string name="sales_ranking_title">Product sales ranking</string>
+    <string name="sales_ranking_window_7">7d</string>
+    <string name="sales_ranking_window_30">30d</string>
+    <string name="sales_ranking_window_90">90d</string>
+    <string name="sales_ranking_sort_revenue">By revenue</string>
+    <string name="sales_ranking_sort_units">By units</string>
+    <string name="sales_ranking_units_label">Units sold</string>
+    <string name="sales_ranking_revenue_label">Revenue</string>
+    <string name="sales_ranking_cogs_label">Cost of goods</string>
+    <string name="sales_ranking_margin_label">Margin</string>
+    <string name="sales_ranking_empty">No sales in this period</string>
+    <string name="sales_ranking_load_error">Could not load report</string>
+    <string name="sales_ranking_margin_format">%1$s (%2$.1f%%)</string>
+
     <!-- Goods receiving -->
     <string name="receiving_title">Goods receiving</string>
     <string name="receiving_reference_hint">Reference (optional) — where it came from</string>

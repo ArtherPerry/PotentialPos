@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.potential.pos.data.dao.ExpiryReportTotals;
 import com.potential.pos.data.dao.LowStockRow;
+import com.potential.pos.data.dao.ProductSalesRankingRow;
 import com.potential.pos.data.dao.ReportDao;
 import com.potential.pos.data.dao.StockValuationTotals;
 
@@ -31,6 +32,11 @@ public final class ReportRepository {
 
     public interface FailureCallback {
         void onError(Exception e);
+    }
+
+    /** Revenue and units rank differently — a cheap fast-mover can lead one and trail the other. */
+    public enum SalesRankingSort {
+        REVENUE, UNITS
     }
 
     private interface ThrowingSupplier<T> {
@@ -68,6 +74,19 @@ public final class ReportRepository {
             ReportDao dao = dao();
             StockValuationTotals totals = dao.stockValuationTotals();
             return new StockValuationResult(dao.stockValuationReport(), totals);
+        }, callback, onError));
+    }
+
+    /** The trailing {@code windowDays} days including today — e.g. 30 means today and the 29 days before it. */
+    public void productSalesRanking(int windowDays, SalesRankingSort sort,
+                                     @NonNull Callback<List<ProductSalesRankingRow>> callback,
+                                     @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> {
+            int today = businessDateFor(System.currentTimeMillis());
+            int startDate = addDays(today, -(windowDays - 1));
+            return sort == SalesRankingSort.UNITS
+                    ? dao().salesRankingByUnits(startDate, today)
+                    : dao().salesRankingByRevenue(startDate, today);
         }, callback, onError));
     }
 

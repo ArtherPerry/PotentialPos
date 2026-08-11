@@ -63,8 +63,10 @@ public class ReportsActivity extends AppCompatActivity {
                 getString(R.string.reports_valuation_subtitle),
                 new Intent(this, StockValuationReportActivity.class));
 
-        addComingSoon(getString(R.string.reports_sales_ranking_title),
-                getString(R.string.reports_sales_ranking_subtitle));
+        addRow(getString(R.string.reports_sales_ranking_title),
+                getString(R.string.reports_sales_ranking_subtitle),
+                new Intent(this, SalesRankingReportActivity.class));
+
         addComingSoon(getString(R.string.reports_daily_summary_title),
                 getString(R.string.reports_daily_summary_subtitle));
     }

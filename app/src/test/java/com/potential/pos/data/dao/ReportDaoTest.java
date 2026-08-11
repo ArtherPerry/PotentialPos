@@ -10,6 +10,9 @@ import androidx.test.core.app.ApplicationProvider;
 import com.potential.pos.data.PotentialDatabase;
 import com.potential.pos.data.entity.GoodsReceiptEntity;
 import com.potential.pos.data.entity.ProductEntity;
+import com.potential.pos.data.entity.SaleEntity;
+import com.potential.pos.data.entity.SaleLineEntity;
+import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.data.entity.StockBatchEntity;
 import com.potential.pos.money.Qty;
 
@@ -37,6 +40,7 @@ public class ReportDaoTest {
     private ReportDao reportDao;
     private ProductDao productDao;
     private StockDao stockDao;
+    private SaleDao saleDao;
 
     @Before
     public void setUp() {
@@ -47,6 +51,7 @@ public class ReportDaoTest {
         reportDao = database.reportDao();
         productDao = database.productDao();
         stockDao = database.stockDao();
+        saleDao = database.saleDao();
     }
 
     @After
@@ -180,6 +185,74 @@ public class ReportDaoTest {
         assertEquals(15_000L, totals.totalCostValue);
         assertEquals(15_500L, totals.totalRetailValue);
         assertEquals(500L, totals.totalMargin);
+    }
+
+    /**
+     * The refund-netting trap: a fully-refunded sale must contribute
+     * exactly zero net units/revenue, leaving only the untouched first
+     * sale. Two wrong implementations exist and this scenario tells them
+     * apart from the correct one and from each other:
+     * <ul>
+     * <li>Ignoring refunds entirely (summing only rows still {@code
+     * status = 'COMPLETED'} or excluding {@code REFUND_OF} without ever
+     * subtracting it) reads the refunded sale's original 10 units as still
+     * outstanding — 30 units / 15,000 revenue, both too high.
+     * <li>Filtering strictly to {@code status = 'COMPLETED'} (which drops
+     * the second sale the moment it flips to {@code REFUNDED}) and then
+     * separately subtracting the refund's quantity double-subtracts it —
+     * 10 units / 5,000 revenue, both too low.
+     * </ul>
+     * The correct net — summing every row regardless of status, since a
+     * {@code REFUND_OF} row's own negative amounts already net against the
+     * original's untouched positive ones — is 20 units / 10,000 revenue.
+     */
+    @Test
+    public void salesRanking_netsAFullyRefundedSale_toZero_notDoubleCountedNorIgnored() {
+        long productId = insertProductWithValuation("Rice", 0L, 300_000L, 500L);
+
+        recordSale(productId, "Rice", 20, 500L); // untouched — never refunded
+        SaleEntity secondSale = recordSale(productId, "Rice", 10, 500L);
+        saleDao.refund(secondSale.id, 1L, "Customer return", System.currentTimeMillis(), TODAY);
+
+        List<ProductSalesRankingRow> rows = reportDao.salesRankingByRevenue(TODAY, TODAY);
+
+        assertEquals(1, rows.size());
+        ProductSalesRankingRow row = rows.get(0);
+        assertEquals(Qty.fromWhole(20), row.unitsSoldMilli);
+        assertEquals(10_000L, row.revenue);
+        assertEquals(6_000L, row.cogs); // 20 units * 300 avg cost
+        assertEquals(4_000L, row.marginAmount);
+        assertEquals(40.0, row.marginPercent, 0.001);
+    }
+
+    @Test
+    public void salesRanking_byRevenueAndByUnits_disagreeOnOrder() {
+        long cheapFastMover = insertProductWithValuation("Cheap, sells a lot", 0L, 20L, 50L);
+        recordSale(cheapFastMover, "Cheap, sells a lot", 100, 50L); // 100 units, 5,000 revenue
+        long expensiveSlowMover = insertProductWithValuation("Expensive, sells rarely", 0L, 1_000_000L, 2_000L);
+        recordSale(expensiveSlowMover, "Expensive, sells rarely", 5, 2_000L); // 5 units, 10,000 revenue
+
+        List<ProductSalesRankingRow> byRevenue = reportDao.salesRankingByRevenue(TODAY, TODAY);
+        assertEquals("Higher revenue ranks first even with far fewer units",
+                expensiveSlowMover, byRevenue.get(0).productId);
+        assertEquals(cheapFastMover, byRevenue.get(1).productId);
+
+        List<ProductSalesRankingRow> byUnits = reportDao.salesRankingByUnits(TODAY, TODAY);
+        assertEquals("More units ranks first even with far lower revenue",
+                cheapFastMover, byUnits.get(0).productId);
+        assertEquals(expensiveSlowMover, byUnits.get(1).productId);
+    }
+
+    private SaleEntity recordSale(long productId, String productName, long qtyWhole, long unitPrice) {
+        long lineTotal = qtyWhole * unitPrice;
+        SaleEntity sale = new SaleEntity(0, "uid-" + System.nanoTime(), "", 0,
+                SaleEntity.STATUS_COMPLETED, null, 1L, System.currentTimeMillis(), TODAY,
+                lineTotal, 0L, lineTotal, null);
+        SaleLineEntity line = new SaleLineEntity(0, 0, 0, productId, productName,
+                Qty.fromWhole(qtyWhole), unitPrice, lineTotal);
+        SaleTenderEntity tender = new SaleTenderEntity(0, 0, SaleTenderEntity.METHOD_CASH,
+                lineTotal, lineTotal, 0L, null);
+        return saleDao.recordSale(sale, List.of(line), List.of(tender));
     }
 
     private long insertProductWithValuation(String name, long stockQtyMilli, long avgCostMilli,
