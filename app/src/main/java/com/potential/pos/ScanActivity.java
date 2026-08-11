@@ -27,6 +27,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 import com.potential.pos.databinding.ActivityScanBinding;
+import com.potential.pos.ui.Insets;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -47,8 +48,12 @@ public class ScanActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityScanBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndFloatingButton(b.getRoot(), b.toolbar, b.btnManual);
+        // Full-bleed black background - the default light (dark-icon) nav bar would be invisible.
+        Insets.setBarAppearance(this, b.getRoot(), false, false);
 
         analysisExecutor = Executors.newSingleThreadExecutor();
 

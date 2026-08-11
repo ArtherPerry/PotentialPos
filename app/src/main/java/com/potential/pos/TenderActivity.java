@@ -14,6 +14,7 @@ import com.potential.pos.databinding.ActivityTenderBinding;
 import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.RoundingMode;
+import com.potential.pos.ui.Insets;
 
 public class TenderActivity extends AppCompatActivity {
 
@@ -37,8 +38,10 @@ public class TenderActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityTenderBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndBottomBar(b.getRoot(), b.toolbar, b.confirmBar);
 
         subtotal = getIntent().getLongExtra(EXTRA_SUBTOTAL, 0);
 

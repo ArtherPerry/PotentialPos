@@ -29,6 +29,7 @@ import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.ui.AccountSheet;
 import com.potential.pos.ui.CartAdapter;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.QuickKeyAdapter;
 
 import java.time.Instant;
@@ -63,10 +64,11 @@ public class SaleActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivitySaleBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        getWindow().setStatusBarColor(
-                androidx.core.content.ContextCompat.getColor(this, R.color.chrome));
+        Insets.applyToolbarAndBottomSheet(b.getRoot(), b.toolbar, b.bottomSheet, b.mainContent,
+                getResources().getDimensionPixelSize(R.dimen.sale_sheet_peek_height));
 
         currentUser = Session.current();
         if (currentUser == null) {

@@ -8,6 +8,7 @@
     android:background="@color/surface">
 
     <LinearLayout
+        android:id="@+id/mainContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
@@ -17,7 +18,8 @@
             android:id="@+id/toolbar"
             style="@style/Toolbar.Dark"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="wrap_content"
+            android:minHeight="?attr/actionBarSize"
             app:subtitleTextColor="#99FFFFFF"
             app:title="@string/sale_title">
 
