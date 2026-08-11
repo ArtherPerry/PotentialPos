@@ -67,8 +67,9 @@ public class ReportsActivity extends AppCompatActivity {
                 getString(R.string.reports_sales_ranking_subtitle),
                 new Intent(this, SalesRankingReportActivity.class));
 
-        addComingSoon(getString(R.string.reports_daily_summary_title),
-                getString(R.string.reports_daily_summary_subtitle));
+        addRow(getString(R.string.reports_daily_summary_title),
+                getString(R.string.reports_daily_summary_subtitle),
+                new Intent(this, DailySummaryReportActivity.class));
     }
 
     private void addRow(String title, String subtitle, Intent destination) {
@@ -78,25 +79,6 @@ public class ReportsActivity extends AppCompatActivity {
         ((TextView) row.findViewById(R.id.menuSubtitle)).setText(subtitle);
 
         row.setOnClickListener(v -> startActivity(destination));
-        b.menuContainer.addView(row);
-    }
-
-    /**
-     * Shown but disabled. Hiding unbuilt features would leave the owner
-     * unsure whether the app can do them at all.
-     */
-    private void addComingSoon(String title, String subtitle) {
-        View row = LayoutInflater.from(this)
-                .inflate(R.layout.item_menu_row, b.menuContainer, false);
-        ((TextView) row.findViewById(R.id.menuTitle)).setText(title);
-        ((TextView) row.findViewById(R.id.menuSubtitle)).setText(subtitle);
-
-        TextView badgeView = row.findViewById(R.id.menuBadge);
-        badgeView.setText(R.string.inventory_coming_soon_badge);
-        badgeView.setVisibility(View.VISIBLE);
-
-        row.setAlpha(0.45f);
-        row.setClickable(false);
         b.menuContainer.addView(row);
     }
 }

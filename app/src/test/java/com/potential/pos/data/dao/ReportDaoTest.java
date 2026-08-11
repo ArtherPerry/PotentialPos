@@ -243,6 +243,51 @@ public class ReportDaoTest {
         assertEquals(expensiveSlowMover, byUnits.get(1).productId);
     }
 
+    @Test
+    public void dailySummaryReport_groupsByDate_andKeepsRefundAndRoundingSeparateFromTheDayTheyLand() {
+        int refundDay = TODAY + 1;
+
+        // Day 1: a cash sale with rounding, and an unrounded digital sale.
+        recordSaleAt(TODAY, 1000L, 50L, 1050L, SaleTenderEntity.METHOD_CASH);
+        SaleEntity digitalSale = recordSaleAt(TODAY, 2000L, 0L, 2000L, SaleTenderEntity.METHOD_KPAY);
+        // Day 2: the digital sale is refunded — a different business date
+        // than the original sale, so it must land on day 2's row, not day 1's.
+        saleDao.refund(digitalSale.id, 1L, "Customer return", System.currentTimeMillis(), refundDay);
+
+        List<DailySummaryRow> rows = reportDao.dailySummaryReport(TODAY, refundDay);
+
+        assertEquals(2, rows.size());
+        DailySummaryRow day2 = rows.get(0); // DESC order — refund day first
+        DailySummaryRow day1 = rows.get(1);
+
+        assertEquals(refundDay, day2.businessDate);
+        assertEquals(0, day2.saleCount);
+        assertEquals(0L, day2.cashTotal);
+        assertEquals(0L, day2.digitalTotal);
+        assertEquals(2000L, day2.refundTotal);
+        assertEquals(0L, day2.roundingTotal);
+        assertEquals(-2000L, day2.netTotal);
+
+        assertEquals(TODAY, day1.businessDate);
+        assertEquals(2, day1.saleCount);
+        assertEquals(1050L, day1.cashTotal);
+        assertEquals(2000L, day1.digitalTotal);
+        assertEquals(0L, day1.refundTotal);
+        assertEquals("Only the cash sale rounded; the digital sale must not contribute",
+                50L, day1.roundingTotal);
+        assertEquals(3050L, day1.netTotal);
+    }
+
+    private SaleEntity recordSaleAt(int businessDate, long subtotal, long roundingAdjustment,
+                                     long total, String tenderMethod) {
+        SaleEntity sale = new SaleEntity(0, "uid-" + System.nanoTime(), "", 0,
+                SaleEntity.STATUS_COMPLETED, null, 1L, System.currentTimeMillis(), businessDate,
+                subtotal, roundingAdjustment, total, null);
+        SaleLineEntity line = new SaleLineEntity(0, 0, 0, 1L, "Item", Qty.ONE, total, total);
+        SaleTenderEntity tender = new SaleTenderEntity(0, 0, tenderMethod, total, total, 0L, null);
+        return saleDao.recordSale(sale, List.of(line), List.of(tender));
+    }
+
     private SaleEntity recordSale(long productId, String productName, long qtyWhole, long unitPrice) {
         long lineTotal = qtyWhole * unitPrice;
         SaleEntity sale = new SaleEntity(0, "uid-" + System.nanoTime(), "", 0,

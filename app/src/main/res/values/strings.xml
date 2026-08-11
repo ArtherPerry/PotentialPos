@@ -179,6 +179,20 @@
     <string name="sales_ranking_load_error">Could not load report</string>
     <string name="sales_ranking_margin_format">%1$s (%2$.1f%%)</string>
 
+    <!-- Daily summary report -->
+    <string name="daily_summary_title">Daily summary</string>
+    <string name="daily_summary_window_7">7d</string>
+    <string name="daily_summary_window_30">30d</string>
+    <string name="daily_summary_window_90">90d</string>
+    <string name="daily_summary_sales_count_label">Sales</string>
+    <string name="daily_summary_cash_label">Cash</string>
+    <string name="daily_summary_digital_label">Digital</string>
+    <string name="daily_summary_refund_label">Refunds</string>
+    <string name="daily_summary_rounding_label">Rounding</string>
+    <string name="daily_summary_net_label">Net</string>
+    <string name="daily_summary_empty">No sales in this period</string>
+    <string name="daily_summary_load_error">Could not load report</string>
+
     <!-- Goods receiving -->
     <string name="receiving_title">Goods receiving</string>
     <string name="receiving_reference_hint">Reference (optional) — where it came from</string>

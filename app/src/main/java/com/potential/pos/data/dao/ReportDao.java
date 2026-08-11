@@ -148,4 +148,37 @@ public interface ReportDao {
             + "GROUP BY product.id, product.name "
             + "ORDER BY unitsSoldMilli DESC")
     List<ProductSalesRankingRow> salesRankingByUnits(int startDate, int endDate);
+
+    /**
+     * {@code SaleDao#summaryForDate} extended across a range — one row per
+     * business date that had any sale activity (days with none don't
+     * appear). Same reconciliation philosophy as that single-day query:
+     * {@code cashTotal}/{@code digitalTotal} come from sales completed that
+     * day whether or not later refunded (that money genuinely changed
+     * hands); {@code refundTotal} and {@code roundingTotal} are separate,
+     * real outflows, never netted into them — only {@code netTotal} does
+     * that netting, explicitly.
+     */
+    @Query("SELECT sale.business_date AS businessDate, "
+            + "(SELECT COUNT(*) FROM sale s WHERE s.business_date = sale.business_date "
+            + "  AND s.status != 'REFUND_OF') AS saleCount, "
+            + "(SELECT COALESCE(SUM(t.amount), 0) FROM sale_tender t JOIN sale s ON s.id = t.sale_id "
+            + "  WHERE s.business_date = sale.business_date AND s.status != 'REFUND_OF' "
+            + "  AND t.method = 'CASH') AS cashTotal, "
+            + "(SELECT COALESCE(SUM(t.amount), 0) FROM sale_tender t JOIN sale s ON s.id = t.sale_id "
+            + "  WHERE s.business_date = sale.business_date AND s.status != 'REFUND_OF' "
+            + "  AND t.method = 'KPAY') AS digitalTotal, "
+            + "(SELECT COALESCE(SUM(-s.total), 0) FROM sale s WHERE s.business_date = sale.business_date "
+            + "  AND s.status = 'REFUND_OF') AS refundTotal, "
+            + "(SELECT COALESCE(SUM(s.rounding_adjustment), 0) FROM sale s "
+            + "  WHERE s.business_date = sale.business_date AND s.status != 'REFUND_OF') AS roundingTotal, "
+            + "((SELECT COALESCE(SUM(t.amount), 0) FROM sale_tender t JOIN sale s ON s.id = t.sale_id "
+            + "  WHERE s.business_date = sale.business_date AND s.status != 'REFUND_OF') "
+            + "  - (SELECT COALESCE(SUM(-s.total), 0) FROM sale s "
+            + "  WHERE s.business_date = sale.business_date AND s.status = 'REFUND_OF')) AS netTotal "
+            + "FROM sale "
+            + "WHERE sale.business_date BETWEEN :startDate AND :endDate "
+            + "GROUP BY sale.business_date "
+            + "ORDER BY sale.business_date DESC")
+    List<DailySummaryRow> dailySummaryReport(int startDate, int endDate);
 }

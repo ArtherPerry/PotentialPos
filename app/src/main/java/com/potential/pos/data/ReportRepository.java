@@ -7,6 +7,7 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.potential.pos.data.dao.DailySummaryRow;
 import com.potential.pos.data.dao.ExpiryReportTotals;
 import com.potential.pos.data.dao.LowStockRow;
 import com.potential.pos.data.dao.ProductSalesRankingRow;
@@ -87,6 +88,16 @@ public final class ReportRepository {
             return sort == SalesRankingSort.UNITS
                     ? dao().salesRankingByUnits(startDate, today)
                     : dao().salesRankingByRevenue(startDate, today);
+        }, callback, onError));
+    }
+
+    /** The trailing {@code windowDays} days including today, one row per date with any activity. */
+    public void dailySummaryReport(int windowDays, @NonNull Callback<List<DailySummaryRow>> callback,
+                                    @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> {
+            int today = businessDateFor(System.currentTimeMillis());
+            int startDate = addDays(today, -(windowDays - 1));
+            return dao().dailySummaryReport(startDate, today);
         }, callback, onError));
     }
 

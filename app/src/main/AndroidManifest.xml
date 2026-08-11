@@ -41,6 +41,7 @@
         <activity android:name=".LowStockReportActivity" />
         <activity android:name=".StockValuationReportActivity" />
         <activity android:name=".SalesRankingReportActivity" />
+        <activity android:name=".DailySummaryReportActivity" />
         <activity android:name=".QrSetupActivity" />
         <activity android:name=".QrDisplayActivity" />
     </application>
