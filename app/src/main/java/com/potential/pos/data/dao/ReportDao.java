@@ -70,4 +70,31 @@ public interface ReportDao {
             + "     OR (reorder_level_milli > 0 AND stock_qty_milli <= reorder_level_milli)) "
             + "ORDER BY (CASE WHEN stock_qty_milli < 0 THEN 0 ELSE 1 END) ASC, shortfallMilli DESC")
     List<LowStockRow> lowStockReport();
+
+    /**
+     * What the shelf is worth, valued at each product's moving average cost
+     * — see {@code product.avg_cost_milli} in {@code CLAUDE.md}'s costing
+     * section. {@code avgUnitCost} scales milli-kyat down to whole kyat for
+     * a single unit; {@code costValue}/{@code retailValue} follow the same
+     * milli-units × milli-kyat / 1,000,000 scaling as {@link #expiryReport}.
+     * Negative-stock products are excluded — see {@link #lowStockReport} for
+     * that data-quality problem instead.
+     */
+    @Query("SELECT id AS productId, name AS productName, stock_qty_milli AS stockQtyMilli, "
+            + "avg_cost_milli / 1000 AS avgUnitCost, "
+            + "(stock_qty_milli * avg_cost_milli) / 1000000 AS costValue, "
+            + "(stock_qty_milli * price) / 1000 AS retailValue "
+            + "FROM product "
+            + "WHERE stock_qty_milli > 0 "
+            + "ORDER BY costValue DESC")
+    List<StockValuationRow> stockValuationReport();
+
+    /** Same filter as {@link #stockValuationReport}, summed. */
+    @Query("SELECT COALESCE(SUM((stock_qty_milli * avg_cost_milli) / 1000000), 0) AS totalCostValue, "
+            + "COALESCE(SUM((stock_qty_milli * price) / 1000), 0) AS totalRetailValue, "
+            + "COALESCE(SUM((stock_qty_milli * price) / 1000) "
+            + "  - SUM((stock_qty_milli * avg_cost_milli) / 1000000), 0) AS totalMargin "
+            + "FROM product "
+            + "WHERE stock_qty_milli > 0")
+    StockValuationTotals stockValuationTotals();
 }

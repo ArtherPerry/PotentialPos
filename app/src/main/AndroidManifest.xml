@@ -39,6 +39,7 @@
         <activity android:name=".ReportsActivity" />
         <activity android:name=".ExpiryReportActivity" />
         <activity android:name=".LowStockReportActivity" />
+        <activity android:name=".StockValuationReportActivity" />
         <activity android:name=".QrSetupActivity" />
         <activity android:name=".QrDisplayActivity" />
     </application>

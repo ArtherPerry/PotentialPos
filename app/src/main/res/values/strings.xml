@@ -152,6 +152,18 @@
     <string name="low_stock_shortfall_label">Shortfall</string>
     <string name="low_stock_load_error">Could not load report</string>
 
+    <!-- Stock valuation report -->
+    <string name="stock_valuation_title">Stock valuation</string>
+    <string name="stock_valuation_summary_cost">Total cost value</string>
+    <string name="stock_valuation_summary_retail">Total retail value</string>
+    <string name="stock_valuation_summary_margin">Potential margin</string>
+    <string name="stock_valuation_empty">No stock on hand</string>
+    <string name="stock_valuation_qty_label">Qty</string>
+    <string name="stock_valuation_avg_cost_label">Avg unit cost</string>
+    <string name="stock_valuation_cost_value_label">Cost value</string>
+    <string name="stock_valuation_retail_value_label">Retail value</string>
+    <string name="stock_valuation_load_error">Could not load report</string>
+
     <!-- Goods receiving -->
     <string name="receiving_title">Goods receiving</string>
     <string name="receiving_reference_hint">Reference (optional) — where it came from</string>

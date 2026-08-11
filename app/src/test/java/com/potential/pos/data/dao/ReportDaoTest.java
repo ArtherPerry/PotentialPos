@@ -154,6 +154,43 @@ public class ReportDaoTest {
         assertEquals(belowReorder, rows.get(0).productId);
     }
 
+    @Test
+    public void stockValuationReport_sortsByCostValueDescending_andExcludesNegativeStock() {
+        long higherValue = insertProductWithValuation("Higher cost value", 50_000L, 200_000L, 150L);
+        long lowerValue = insertProductWithValuation("Lower cost value", 10_000L, 500_000L, 800L);
+        insertProductWithValuation("Negative stock", -5_000L, 100_000L, 150L);
+
+        List<StockValuationRow> rows = reportDao.stockValuationReport();
+
+        assertEquals(2, rows.size());
+        assertEquals("Higher cost value must rank first",
+                higherValue, rows.get(0).productId);
+        assertEquals(10_000L, rows.get(0).costValue);
+        assertEquals(lowerValue, rows.get(1).productId);
+        assertEquals(5_000L, rows.get(1).costValue);
+    }
+
+    @Test
+    public void stockValuationTotals_matchesSumOfRows_andComputesMargin() {
+        insertProductWithValuation("A", 50_000L, 200_000L, 150L); // cost 10,000 · retail 7,500
+        insertProductWithValuation("B", 10_000L, 500_000L, 800L); // cost 5,000 · retail 8,000
+
+        StockValuationTotals totals = reportDao.stockValuationTotals();
+
+        assertEquals(15_000L, totals.totalCostValue);
+        assertEquals(15_500L, totals.totalRetailValue);
+        assertEquals(500L, totals.totalMargin);
+    }
+
+    private long insertProductWithValuation(String name, long stockQtyMilli, long avgCostMilli,
+                                             long price) {
+        ProductEntity entity = new ProductEntity(0, "uid-" + System.nanoTime(), name,
+                name.toLowerCase(java.util.Locale.ROOT), 0, null, "pcs", price, true, 0L,
+                stockQtyMilli, avgCostMilli, false, System.currentTimeMillis(),
+                System.currentTimeMillis());
+        return productDao.insert(entity);
+    }
+
     private long insertProduct(String name) {
         return insertProduct(name, 0L, 0L, false);
     }

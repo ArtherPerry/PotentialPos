@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import com.potential.pos.data.dao.ExpiryReportTotals;
 import com.potential.pos.data.dao.LowStockRow;
 import com.potential.pos.data.dao.ReportDao;
+import com.potential.pos.data.dao.StockValuationTotals;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -59,6 +60,15 @@ public final class ReportRepository {
     public void lowStockReport(@NonNull Callback<List<LowStockRow>> callback,
                                 @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> dao().lowStockReport(), callback, onError));
+    }
+
+    public void stockValuationReport(@NonNull Callback<StockValuationResult> callback,
+                                      @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> {
+            ReportDao dao = dao();
+            StockValuationTotals totals = dao.stockValuationTotals();
+            return new StockValuationResult(dao.stockValuationReport(), totals);
+        }, callback, onError));
     }
 
     private static int businessDateFor(long epochMillis) {
