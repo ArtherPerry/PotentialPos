@@ -123,6 +123,29 @@
     <string name="receiving_line_meta_no_expiry">%1$s × %2$s</string>
     <string name="receiving_remove_line_cd">Remove item</string>
 
+    <!-- Stock adjustment -->
+    <string name="stock_adjustment_title">Stock adjustment</string>
+    <string name="stock_adjustment_product_label">Product</string>
+    <string name="stock_adjustment_product_placeholder">Tap to select a product</string>
+    <string name="stock_adjustment_current_stock">Current stock: %1$s</string>
+    <string name="stock_adjustment_reason_label">Reason</string>
+    <string name="stock_adjustment_reason_expired">Expired</string>
+    <string name="stock_adjustment_reason_damaged">Damaged</string>
+    <string name="stock_adjustment_reason_staff_use">Staff use</string>
+    <string name="stock_adjustment_reason_missing">Missing</string>
+    <string name="stock_adjustment_reason_found">Found (increases stock)</string>
+    <string name="stock_adjustment_qty_label">Quantity</string>
+    <string name="stock_adjustment_qty_invalid">Enter a valid quantity</string>
+    <string name="stock_adjustment_batch_label">Batch</string>
+    <string name="stock_adjustment_batch_row">Exp %1$s · %2$s remaining</string>
+    <string name="stock_adjustment_pick_batch_title">Which batch?</string>
+    <string name="stock_adjustment_note_hint">Note (optional)</string>
+    <string name="stock_adjustment_submit">Save adjustment</string>
+    <string name="stock_adjustment_product_required">Select a product</string>
+    <string name="stock_adjustment_reason_required">Choose a reason</string>
+    <string name="stock_adjustment_saved">Adjustment saved</string>
+    <string name="stock_adjustment_save_error">Could not save — try again</string>
+
     <!-- QR display (customer-facing) -->
     <string name="qr_display_image_cd">Payment QR code</string>
     <string name="qr_display_instruction">Scan and enter the amount shown above</string>
