@@ -35,6 +35,7 @@
         <activity android:name=".ReceivingActivity" />
         <activity android:name=".StockAdjustmentActivity" />
         <activity android:name=".StockCountActivity" />
+        <activity android:name=".StockHistoryActivity" />
         <activity android:name=".QrSetupActivity" />
         <activity android:name=".QrDisplayActivity" />
     </application>

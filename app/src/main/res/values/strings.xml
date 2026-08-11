@@ -92,6 +92,23 @@
     <string name="product_saved">Saved</string>
     <string name="product_load_error">Could not load this product</string>
     <string name="product_save_error">Could not save — try again</string>
+    <string name="product_stock_history_button">Stock history</string>
+
+    <!-- Stock history -->
+    <string name="stock_history_title">Stock history</string>
+    <string name="stock_history_empty">No stock movements yet</string>
+    <string name="stock_history_balance">Balance: %1$s</string>
+    <string name="stock_history_user_note">%1$s · %2$s</string>
+    <string name="stock_history_load_error">Could not load stock history</string>
+    <string name="stock_history_type_receive">Received</string>
+    <string name="stock_history_type_sale">Sale</string>
+    <string name="stock_history_type_sale_return">Refund return</string>
+    <string name="stock_history_type_count_correction">Count correction</string>
+    <string name="stock_history_type_expired">Expired</string>
+    <string name="stock_history_type_damaged">Damaged</string>
+    <string name="stock_history_type_staff_use">Staff use</string>
+    <string name="stock_history_type_missing">Missing</string>
+    <string name="stock_history_type_found">Found</string>
 
     <!-- Goods receiving -->
     <string name="receiving_title">Goods receiving</string>

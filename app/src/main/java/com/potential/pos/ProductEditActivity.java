@@ -1,11 +1,14 @@
 package com.potential.pos;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.ProductRepository;
+import com.potential.pos.data.Session;
 import com.potential.pos.databinding.ActivityProductEditBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.money.Kyat;
@@ -43,6 +46,16 @@ public class ProductEditActivity extends AppCompatActivity {
                             ? "" : String.valueOf(existing.reorderLevelMilli / Qty.ONE));
                     b.switchTracksExpiry.setChecked(existing.tracksExpiry);
                     b.switchArchived.setChecked(existing.archived);
+
+                    if (Session.isOwner()) {
+                        b.btnStockHistory.setVisibility(View.VISIBLE);
+                        b.btnStockHistory.setOnClickListener(v -> {
+                            Intent intent = new Intent(this, StockHistoryActivity.class);
+                            intent.putExtra(StockHistoryActivity.EXTRA_PRODUCT_ID, productId);
+                            intent.putExtra(StockHistoryActivity.EXTRA_PRODUCT_NAME, existing.name);
+                            startActivity(intent);
+                        });
+                    }
                 }
             }, error -> Snackbar.make(b.getRoot(), R.string.product_load_error,
                     Snackbar.LENGTH_LONG).show());

@@ -107,6 +107,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/product_archived_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStockHistory"
+                style="@style/Button.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:text="@string/product_stock_history_button"
+                android:visibility="gone"
+                app:cornerRadius="@dimen/button_corner_radius_large" />
         </LinearLayout>
     </ScrollView>
 

@@ -55,13 +55,17 @@ public class InventoryActivity extends AppCompatActivity {
                 getString(R.string.inventory_receiving_subtitle), null,
                 new Intent(this, ReceivingActivity.class));
 
+        addRow(getString(R.string.inventory_stock_adjustment_title),
+                getString(R.string.inventory_stock_adjustment_subtitle), null,
+                new Intent(this, StockAdjustmentActivity.class));
+
+        addRow(getString(R.string.inventory_stock_count_title),
+                getString(R.string.inventory_stock_count_subtitle), null,
+                new Intent(this, StockCountActivity.class));
+
         addActionRow(getString(R.string.inventory_recheck_stock_title),
                 getString(R.string.inventory_recheck_stock_subtitle), this::recheckStock);
 
-        addComingSoon(getString(R.string.inventory_stock_adjustment_title),
-                getString(R.string.inventory_stock_adjustment_subtitle));
-        addComingSoon(getString(R.string.inventory_stock_count_title),
-                getString(R.string.inventory_stock_count_subtitle));
         addComingSoon(getString(R.string.inventory_suppliers_title),
                 getString(R.string.inventory_suppliers_subtitle));
     }
