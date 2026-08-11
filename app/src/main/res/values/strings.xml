@@ -142,6 +142,16 @@
     <string name="expiry_report_retail_label">Retail value</string>
     <string name="expiry_report_load_error">Could not load report</string>
 
+    <!-- Low stock report -->
+    <string name="low_stock_report_title">Low stock</string>
+    <string name="low_stock_section_negative">Negative stock — data problem</string>
+    <string name="low_stock_section_reorder">Below reorder level</string>
+    <string name="low_stock_empty">Nothing below its reorder level</string>
+    <string name="low_stock_current_qty_label">Current qty</string>
+    <string name="low_stock_reorder_level_label">Reorder level</string>
+    <string name="low_stock_shortfall_label">Shortfall</string>
+    <string name="low_stock_load_error">Could not load report</string>
+
     <!-- Goods receiving -->
     <string name="receiving_title">Goods receiving</string>
     <string name="receiving_reference_hint">Reference (optional) — where it came from</string>

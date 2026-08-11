@@ -8,11 +8,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.potential.pos.data.dao.ExpiryReportTotals;
+import com.potential.pos.data.dao.LowStockRow;
 import com.potential.pos.data.dao.ReportDao;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -52,6 +54,11 @@ public final class ReportRepository {
             ExpiryReportTotals totals = dao.expiryReportTotals(windowEnd);
             return new ExpiryReportResult(dao.expiryReport(windowEnd, today), totals, today);
         }, callback, onError));
+    }
+
+    public void lowStockReport(@NonNull Callback<List<LowStockRow>> callback,
+                                @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> dao().lowStockReport(), callback, onError));
     }
 
     private static int businessDateFor(long epochMillis) {

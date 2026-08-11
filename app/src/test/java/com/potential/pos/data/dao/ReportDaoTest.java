@@ -128,10 +128,42 @@ public class ReportDaoTest {
         assertEquals(0, rows.size());
     }
 
+    @Test
+    public void lowStockReport_includesNegativeStock_evenWithNoReorderLevelSet() {
+        long negativeNoThreshold = insertProduct("Negative, no reorder level", 0L, -3000L, false);
+        long belowReorder = insertProduct("Below reorder level", 10_000L, 8_000L, false);
+
+        List<LowStockRow> rows = reportDao.lowStockReport();
+
+        assertEquals(2, rows.size());
+        assertEquals("Negative stock must sort first regardless of shortfall size",
+                negativeNoThreshold, rows.get(0).productId);
+        assertEquals(belowReorder, rows.get(1).productId);
+        assertEquals(2_000L, rows.get(1).shortfallMilli);
+    }
+
+    @Test
+    public void lowStockReport_excludesProductsAboveReorderLevelAndArchivedProducts() {
+        insertProduct("Above reorder level", 10_000L, 20_000L, false);
+        insertProduct("Archived but negative", 0L, -5_000L, true);
+        long belowReorder = insertProduct("Below reorder level", 5_000L, 1_000L, false);
+
+        List<LowStockRow> rows = reportDao.lowStockReport();
+
+        assertEquals(1, rows.size());
+        assertEquals(belowReorder, rows.get(0).productId);
+    }
+
     private long insertProduct(String name) {
+        return insertProduct(name, 0L, 0L, false);
+    }
+
+    private long insertProduct(String name, long reorderLevelMilli, long stockQtyMilli,
+                                boolean archived) {
         ProductEntity entity = new ProductEntity(0, "uid-" + System.nanoTime(), name,
-                name.toLowerCase(java.util.Locale.ROOT), 0, null, "pcs", 1000L, true, 0L,
-                0L, 0L, false, System.currentTimeMillis(), System.currentTimeMillis());
+                name.toLowerCase(java.util.Locale.ROOT), 0, null, "pcs", 1000L, true,
+                reorderLevelMilli, stockQtyMilli, 0L, archived, System.currentTimeMillis(),
+                System.currentTimeMillis());
         return productDao.insert(entity);
     }
 

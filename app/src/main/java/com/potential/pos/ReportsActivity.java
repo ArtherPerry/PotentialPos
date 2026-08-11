@@ -55,8 +55,10 @@ public class ReportsActivity extends AppCompatActivity {
                 getString(R.string.reports_expiry_subtitle),
                 new Intent(this, ExpiryReportActivity.class));
 
-        addComingSoon(getString(R.string.reports_low_stock_title),
-                getString(R.string.reports_low_stock_subtitle));
+        addRow(getString(R.string.reports_low_stock_title),
+                getString(R.string.reports_low_stock_subtitle),
+                new Intent(this, LowStockReportActivity.class));
+
         addComingSoon(getString(R.string.reports_valuation_title),
                 getString(R.string.reports_valuation_subtitle));
         addComingSoon(getString(R.string.reports_sales_ranking_title),

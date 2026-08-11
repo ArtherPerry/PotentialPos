@@ -51,4 +51,23 @@ public interface ReportDao {
             + "AND stock_batch.expiry_date IS NOT NULL "
             + "AND stock_batch.expiry_date <= :windowEndDate")
     ExpiryReportTotals expiryReportTotals(int windowEndDate);
+
+    /**
+     * Products needing attention: everything at or below its reorder level
+     * ({@code reorder_level_milli > 0} is required — 0 means "no threshold
+     * set"), plus every product with negative stock regardless of reorder
+     * level. Negative stock is a data problem (receiving lagging a sale),
+     * not a reorder signal, so it sorts first as its own group rather than
+     * being interleaved by shortfall size. Archived products are excluded
+     * — nothing to reorder for something not being sold.
+     */
+    @Query("SELECT id AS productId, name AS productName, stock_qty_milli AS stockQtyMilli, "
+            + "reorder_level_milli AS reorderLevelMilli, "
+            + "(reorder_level_milli - stock_qty_milli) AS shortfallMilli "
+            + "FROM product "
+            + "WHERE archived = 0 "
+            + "AND (stock_qty_milli < 0 "
+            + "     OR (reorder_level_milli > 0 AND stock_qty_milli <= reorder_level_milli)) "
+            + "ORDER BY (CASE WHEN stock_qty_milli < 0 THEN 0 ELSE 1 END) ASC, shortfallMilli DESC")
+    List<LowStockRow> lowStockReport();
 }
