@@ -22,7 +22,7 @@ public class HubActivity extends AppCompatActivity {
         Insets.enableEdgeToEdge(this);
         b = ActivityHubBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        Insets.applyTopInset(b.getRoot(), b.heroRow);
+        Insets.applyHeroAndScrollable(b.getRoot(), b.heroRow, b.menuSheet);
 
         User user = Session.current();
         if (user == null) {

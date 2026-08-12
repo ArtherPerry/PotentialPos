@@ -32,6 +32,7 @@ import com.potential.pos.model.ReceivingLine;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.ProductAdapter;
 import com.potential.pos.ui.ReceivingLineAdapter;
 
@@ -69,8 +70,10 @@ public class ReceivingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityReceivingBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndBottomBar(b.getRoot(), b.toolbar, b.postBar);
 
         currentUser = Session.current();
         if (currentUser == null) {

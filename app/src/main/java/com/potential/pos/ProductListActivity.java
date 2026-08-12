@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.potential.pos.data.ProductRepository;
 import com.potential.pos.databinding.ActivityProductListBinding;
 import com.potential.pos.model.Product;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.ProductAdapter;
 
 public class ProductListActivity extends AppCompatActivity {
@@ -24,8 +25,10 @@ public class ProductListActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityProductListBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarListAndFloatingButton(b.getRoot(), b.toolbar, b.productList, b.btnAdd);
 
         productRepository = new ProductRepository(this);
 

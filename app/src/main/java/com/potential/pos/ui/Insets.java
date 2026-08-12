@@ -109,6 +109,41 @@ public final class Insets {
         });
     }
 
+    /** Toolbar pinned to the top; scrollable content below it runs to the bottom edge with no fixed bar. */
+    public static void applyToolbarAndScrollable(View root, View toolbar, View scrollable) {
+        int[] toolbarBase = capturePadding(toolbar);
+        int[] scrollBase = capturePadding(scrollable);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
+            toolbar.setPadding(toolbarBase[0] + bars.left, toolbarBase[1] + bars.top,
+                    toolbarBase[2] + bars.right, toolbarBase[3]);
+            scrollable.setPadding(scrollBase[0] + bars.left, scrollBase[1],
+                    scrollBase[2] + bars.right, scrollBase[3] + bars.bottom);
+            return insets;
+        });
+    }
+
+    /**
+     * Toolbar pinned to the top; a scrollable list running to the bottom edge; a floating button
+     * anchored above the bottom edge (e.g. a FAB over that same list).
+     */
+    public static void applyToolbarListAndFloatingButton(View root, View toolbar, View list,
+                                                           View floatingButton) {
+        int[] toolbarBase = capturePadding(toolbar);
+        int[] listBase = capturePadding(list);
+        int[] buttonMarginBase = captureMargin(floatingButton);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
+            toolbar.setPadding(toolbarBase[0] + bars.left, toolbarBase[1] + bars.top,
+                    toolbarBase[2] + bars.right, toolbarBase[3]);
+            list.setPadding(listBase[0] + bars.left, listBase[1],
+                    listBase[2] + bars.right, listBase[3] + bars.bottom);
+            setMargin(floatingButton, buttonMarginBase[0] + bars.left, buttonMarginBase[1],
+                    buttonMarginBase[2] + bars.right, buttonMarginBase[3] + bars.bottom);
+            return insets;
+        });
+    }
+
     /**
      * A hero banner that bleeds to the top edge, with scrolling content below it: the hero's own
      * text/logo content insets from the top and the cutout, and the bottom of the scrolling
@@ -123,16 +158,6 @@ public final class Insets {
                     heroBase[2] + bars.right, heroBase[3]);
             scrollBottomContent.setPadding(scrollBase[0] + bars.left, scrollBase[1],
                     scrollBase[2] + bars.right, scrollBase[3] + bars.bottom);
-            return insets;
-        });
-    }
-
-    /** A view near the top edge with no toolbar above it insets from the status bar and cutout. */
-    public static void applyTopInset(View root, View view) {
-        int[] base = capturePadding(view);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
-            view.setPadding(base[0] + bars.left, base[1] + bars.top, base[2] + bars.right, base[3]);
             return insets;
         });
     }

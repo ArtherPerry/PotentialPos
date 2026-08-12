@@ -13,6 +13,7 @@ import com.potential.pos.databinding.ActivityProductEditBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 
 public class ProductEditActivity extends AppCompatActivity {
 
@@ -25,8 +26,10 @@ public class ProductEditActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityProductEditBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndFloatingButton(b.getRoot(), b.toolbar, b.btnSave);
 
         productRepository = new ProductRepository(this);
         productId = getIntent().getLongExtra(EXTRA_PRODUCT_ID, 0);

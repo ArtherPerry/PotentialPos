@@ -8,12 +8,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.ShopQr;
 import com.potential.pos.data.StockRepository;
 import com.potential.pos.databinding.ActivityInventoryBinding;
+import com.potential.pos.ui.Insets;
 
 public class InventoryActivity extends AppCompatActivity {
 
@@ -23,10 +23,11 @@ public class InventoryActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityInventoryBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.menuContainer);
 
-        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.chrome));
         b.toolbar.setNavigationOnClickListener(v -> finish());
 
         stockRepository = new StockRepository(this);

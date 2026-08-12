@@ -21,6 +21,7 @@ import com.potential.pos.databinding.ActivityStockCountBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.StockCountLineAdapter;
 
 import java.util.ArrayList;
@@ -54,8 +55,10 @@ public class StockCountActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityStockCountBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndFloatingButton(b.getRoot(), b.toolbar, b.btnPost);
 
         currentUser = Session.current();
         if (currentUser == null) {

@@ -13,6 +13,7 @@ import com.potential.pos.data.StockRepository;
 import com.potential.pos.data.dao.StockMovementHistoryRow;
 import com.potential.pos.databinding.ActivityStockHistoryBinding;
 import com.potential.pos.model.User;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.StockHistoryAdapter;
 
 import java.util.List;
@@ -33,8 +34,10 @@ public class StockHistoryActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityStockHistoryBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.historyList);
 
         User currentUser = Session.current();
         if (currentUser == null) {

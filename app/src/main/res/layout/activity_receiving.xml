@@ -11,7 +11,8 @@
         android:id="@+id/toolbar"
         style="@style/Toolbar.Dark"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_back"
         app:title="@string/receiving_title" />
 
@@ -81,6 +82,7 @@
         android:layout_height="1dp" />
 
     <LinearLayout
+        android:id="@+id/postBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/card"

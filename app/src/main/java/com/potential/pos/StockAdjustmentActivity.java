@@ -27,6 +27,7 @@ import com.potential.pos.databinding.ActivityStockAdjustmentBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.ProductAdapter;
 
 import java.time.LocalDate;
@@ -66,8 +67,10 @@ public class StockAdjustmentActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityStockAdjustmentBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.formContent);
 
         currentUser = Session.current();
         if (currentUser == null) {
