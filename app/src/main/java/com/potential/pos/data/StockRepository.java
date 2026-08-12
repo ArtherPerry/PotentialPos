@@ -14,9 +14,13 @@ import com.potential.pos.data.entity.StockBatchEntity;
 import com.potential.pos.data.entity.StockCountEntity;
 import com.potential.pos.data.entity.StockCountLineEntity;
 import com.potential.pos.data.entity.StockMovementEntity;
+import com.potential.pos.model.ReceivingLine;
+import com.potential.pos.model.User;
 import com.potential.pos.money.BusinessDate;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -48,10 +52,42 @@ public final class StockRepository {
         this.appContext = context.getApplicationContext();
     }
 
-    public void postReceipt(GoodsReceiptEntity receipt, List<StockBatchEntity> lines,
-                             @NonNull Callback<GoodsReceiptEntity> callback,
-                             @Nullable FailureCallback onError) {
-        executor.execute(() -> run(() -> dao().postReceipt(receipt, lines), callback, onError));
+    /**
+     * Posts a goods receipt from domain arguments — the basket lines, the reference, the acting
+     * user — and returns the new receipt's id. {@link GoodsReceiptEntity} and
+     * {@link StockBatchEntity} are built here, in one place, instead of by every caller; see
+     * AUDIT.md item 3 for why a caller building them itself was a real risk.
+     */
+    public void postReceipt(@NonNull User actingUser, @Nullable String reference,
+                             @NonNull List<ReceivingLine> lines,
+                             @NonNull Callback<Long> callback, @Nullable FailureCallback onError) {
+        executor.execute(() ->
+                run(() -> postReceipt(dao(), actingUser, reference, lines), callback, onError));
+    }
+
+    /**
+     * The construction logic {@link #postReceipt} above wraps in an executor — split out, static
+     * and package-private, so a test can exercise exactly this against a plain in-memory
+     * database, with no executor, no {@code Context}, and no SQLCipher/Keystore involved.
+     */
+    static long postReceipt(StockDao dao, User actingUser, @Nullable String reference,
+                             List<ReceivingLine> lines) {
+        long now = System.currentTimeMillis();
+        int businessDate = BusinessDate.forEpochMillis(now);
+
+        long totalCost = 0;
+        List<StockBatchEntity> batchLines = new ArrayList<>(lines.size());
+        for (ReceivingLine line : lines) {
+            totalCost += line.lineCostWhole();
+            batchLines.add(new StockBatchEntity(0, UUID.randomUUID().toString(), line.product.id,
+                    line.expiryDate, line.qtyMilli, line.qtyMilli, line.unitCostWhole * 1000,
+                    now, businessDate, null));
+        }
+
+        GoodsReceiptEntity receipt = new GoodsReceiptEntity(0, UUID.randomUUID().toString(),
+                reference, actingUser.id, now, businessDate, totalCost, null);
+
+        return dao.postReceipt(receipt, batchLines).id;
     }
 
     public void movementsForProduct(long productId, @NonNull Callback<List<StockMovementEntity>> callback,

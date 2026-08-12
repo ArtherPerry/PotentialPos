@@ -15,10 +15,15 @@ import com.potential.pos.data.entity.SaleEntity;
 import com.potential.pos.data.entity.SaleLineEntity;
 import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.data.entity.UserEntity;
+import com.potential.pos.model.CartLine;
+import com.potential.pos.model.TenderDetails;
 import com.potential.pos.model.User;
 import com.potential.pos.money.BusinessDate;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -50,10 +55,44 @@ public final class SaleRepository {
         this.appContext = context.getApplicationContext();
     }
 
-    public void recordSale(SaleEntity sale, List<SaleLineEntity> lines,
-                            List<SaleTenderEntity> tenders, @NonNull Callback<SaleEntity> callback,
-                            @Nullable FailureCallback onError) {
-        executor.execute(() -> run(() -> dao().recordSale(sale, lines, tenders), callback, onError));
+    /**
+     * Records a completed sale from domain arguments — the cart lines, the tender, the acting
+     * user — and returns the new sale's id. {@link SaleEntity}, {@link SaleLineEntity} and
+     * {@link SaleTenderEntity} are built here, in one place, instead of by every caller; see
+     * AUDIT.md item 3 for why a caller building them itself was a real risk.
+     */
+    public void recordSale(@NonNull User actingUser, @NonNull List<CartLine> lines, long subtotal,
+                            long roundingAdjustment, long total, @NonNull TenderDetails tender,
+                            @NonNull Callback<Long> callback, @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> recordSale(dao(), actingUser, lines, subtotal,
+                roundingAdjustment, total, tender), callback, onError));
+    }
+
+    /**
+     * The construction logic {@link #recordSale} above wraps in an executor — split out, static
+     * and package-private, so a test can exercise exactly this against a plain in-memory
+     * database, with no executor, no {@code Context}, and no SQLCipher/Keystore involved.
+     */
+    static long recordSale(SaleDao dao, User actingUser, List<CartLine> lines, long subtotal,
+                            long roundingAdjustment, long total, TenderDetails tender) {
+        long now = System.currentTimeMillis();
+        int businessDate = BusinessDate.forEpochMillis(now);
+
+        SaleEntity sale = new SaleEntity(0, UUID.randomUUID().toString(), "", 0,
+                SaleEntity.STATUS_COMPLETED, null, actingUser.id, now, businessDate,
+                subtotal, roundingAdjustment, total, null);
+
+        List<SaleLineEntity> saleLines = new ArrayList<>(lines.size());
+        for (CartLine line : lines) {
+            saleLines.add(new SaleLineEntity(0, 0, 0, line.product.id, line.product.name,
+                    line.qtyMilli, line.product.price, line.lineTotal()));
+        }
+
+        List<SaleTenderEntity> tenders = Collections.singletonList(new SaleTenderEntity(
+                0, 0, tender.method, total, tender.tenderedAmount, tender.changeAmount,
+                tender.reference));
+
+        return dao.recordSale(sale, saleLines, tenders).id;
     }
 
     public void byId(long id, @NonNull Callback<SaleEntity> callback,

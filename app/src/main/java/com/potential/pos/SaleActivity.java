@@ -18,14 +18,11 @@ import com.potential.pos.data.PosSettings;
 import com.potential.pos.data.ProductRepository;
 import com.potential.pos.data.SaleRepository;
 import com.potential.pos.data.Session;
-import com.potential.pos.data.entity.SaleEntity;
-import com.potential.pos.data.entity.SaleLineEntity;
-import com.potential.pos.data.entity.SaleTenderEntity;
 import com.potential.pos.databinding.ActivitySaleBinding;
 import com.potential.pos.model.CartLine;
 import com.potential.pos.model.Product;
+import com.potential.pos.model.TenderDetails;
 import com.potential.pos.model.User;
-import com.potential.pos.money.BusinessDate;
 import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.ui.AccountSheet;
@@ -34,12 +31,10 @@ import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.QuickKeyAdapter;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 public class SaleActivity extends AppCompatActivity {
 
@@ -248,52 +243,41 @@ public class SaleActivity extends AppCompatActivity {
         }
 
         long subtotal = viewModel.subtotal();
-        boolean isCash = SaleTenderEntity.METHOD_CASH.equals(method);
+        boolean isCash = TenderDetails.METHOD_CASH.equals(method);
         long roundingAdjustment = isCash
                 ? CashRounding.adjustment(subtotal, PosSettings.CASH_ROUNDING)
                 : 0;
 
-        long now = System.currentTimeMillis();
-        int businessDate = BusinessDate.forEpochMillis(now);
-
-        SaleEntity sale = new SaleEntity(0, UUID.randomUUID().toString(), "", 0,
-                SaleEntity.STATUS_COMPLETED, null, currentUser.id, now, businessDate,
-                subtotal, roundingAdjustment, paid, null);
-
-        List<SaleLineEntity> saleLines = new ArrayList<>(lines.size());
-        for (CartLine line : lines) {
-            saleLines.add(new SaleLineEntity(0, 0, 0, line.product.id, line.product.name,
-                    line.qtyMilli, line.product.price, line.lineTotal()));
-        }
-
         Long tenderedAmount = isCash ? tendered : null;
         Long changeAmount = isCash ? change : null;
         String tenderReference = (reference == null || reference.isEmpty()) ? null : reference;
-        List<SaleTenderEntity> tenders = Collections.singletonList(new SaleTenderEntity(
-                0, 0, method, paid, tenderedAmount, changeAmount, tenderReference));
+        TenderDetails tender = new TenderDetails(method, tenderedAmount, changeAmount, tenderReference);
 
         b.btnCharge.setEnabled(false);
-        saleRepository.recordSale(sale, saleLines, tenders, recorded -> {
-            String message = getString(R.string.sale_paid_message,
-                    Kyat.formatWithSymbol(paid), method);
-            if (change > 0) {
-                message += getString(R.string.sale_change_suffix, Kyat.formatWithSymbol(change));
-            }
-            if (tenderReference != null) {
-                message += getString(R.string.sale_reference_suffix, tenderReference);
-            }
-            Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG)
-                    .setAction(R.string.sale_view_receipt, v -> {
-                        Intent intent = new Intent(this, SaleDetailActivity.class);
-                        intent.putExtra(SaleDetailActivity.EXTRA_SALE_ID, recorded.id);
-                        startActivity(intent);
-                    })
-                    .show();
-            viewModel.clear();
-        }, error -> {
-            b.btnCharge.setEnabled(!viewModel.isEmpty());
-            Snackbar.make(b.getRoot(), R.string.sale_write_failed, Snackbar.LENGTH_LONG).show();
-        });
+        saleRepository.recordSale(currentUser, lines, subtotal, roundingAdjustment, paid, tender,
+                recordedSaleId -> {
+                    String message = getString(R.string.sale_paid_message,
+                            Kyat.formatWithSymbol(paid), method);
+                    if (change > 0) {
+                        message += getString(R.string.sale_change_suffix,
+                                Kyat.formatWithSymbol(change));
+                    }
+                    if (tenderReference != null) {
+                        message += getString(R.string.sale_reference_suffix, tenderReference);
+                    }
+                    Snackbar.make(b.getRoot(), message, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.sale_view_receipt, v -> {
+                                Intent intent = new Intent(this, SaleDetailActivity.class);
+                                intent.putExtra(SaleDetailActivity.EXTRA_SALE_ID,
+                                        recordedSaleId.longValue());
+                                startActivity(intent);
+                            })
+                            .show();
+                    viewModel.clear();
+                }, error -> {
+                    b.btnCharge.setEnabled(!viewModel.isEmpty());
+                    Snackbar.make(b.getRoot(), R.string.sale_write_failed, Snackbar.LENGTH_LONG).show();
+                });
     }
 
     /**

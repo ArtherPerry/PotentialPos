@@ -24,14 +24,11 @@ import com.potential.pos.data.ProductRepository;
 import com.potential.pos.data.ReceivingDraftRepository;
 import com.potential.pos.data.Session;
 import com.potential.pos.data.StockRepository;
-import com.potential.pos.data.entity.GoodsReceiptEntity;
 import com.potential.pos.data.entity.ReceivingDraftLineEntity;
-import com.potential.pos.data.entity.StockBatchEntity;
 import com.potential.pos.databinding.ActivityReceivingBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.model.ReceivingLine;
 import com.potential.pos.model.User;
-import com.potential.pos.money.BusinessDate;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
 import com.potential.pos.ui.Insets;
@@ -44,7 +41,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * One screen, always a basket — see the receiving spec in the design doc.
@@ -378,34 +374,22 @@ public class ReceivingActivity extends AppCompatActivity {
             return;
         }
 
-        long now = System.currentTimeMillis();
-        int businessDate = BusinessDate.forEpochMillis(now);
         String reference = text(b.inputReference.getText());
 
-        long totalCost = 0;
-        List<StockBatchEntity> lines = new ArrayList<>(basket.size());
-        for (ReceivingLine line : basket) {
-            totalCost += line.lineCostWhole();
-            lines.add(new StockBatchEntity(0, UUID.randomUUID().toString(), line.product.id,
-                    line.expiryDate, line.qtyMilli, line.qtyMilli, line.unitCostWhole * 1000,
-                    now, businessDate, null));
-        }
-
-        GoodsReceiptEntity receipt = new GoodsReceiptEntity(0, UUID.randomUUID().toString(),
-                reference.isEmpty() ? null : reference, currentUser.id, now, businessDate,
-                totalCost, null);
-
         b.btnPost.setEnabled(false);
-        stockRepository.postReceipt(receipt, lines, posted -> {
-            // The receipt is committed the moment this callback runs — say so now,
-            // unconditionally, rather than tying it to whether the draft cleanup below
-            // (a separate, non-critical write) happens to succeed.
-            Snackbar.make(b.getRoot(), R.string.receiving_posted_message, Snackbar.LENGTH_LONG).show();
-            clearDraftAfterPost(posted.id, true);
-        }, error -> {
-            b.btnPost.setEnabled(!basket.isEmpty());
-            Snackbar.make(b.getRoot(), R.string.receiving_post_error, Snackbar.LENGTH_LONG).show();
-        });
+        stockRepository.postReceipt(currentUser, reference.isEmpty() ? null : reference, basket,
+                receiptId -> {
+                    // The receipt is committed the moment this callback runs — say so now,
+                    // unconditionally, rather than tying it to whether the draft cleanup below
+                    // (a separate, non-critical write) happens to succeed.
+                    Snackbar.make(b.getRoot(), R.string.receiving_posted_message,
+                            Snackbar.LENGTH_LONG).show();
+                    clearDraftAfterPost(receiptId, true);
+                }, error -> {
+                    b.btnPost.setEnabled(!basket.isEmpty());
+                    Snackbar.make(b.getRoot(), R.string.receiving_post_error, Snackbar.LENGTH_LONG)
+                            .show();
+                });
     }
 
     /**
