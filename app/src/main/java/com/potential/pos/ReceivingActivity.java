@@ -30,15 +30,14 @@ import com.potential.pos.databinding.ActivityReceivingBinding;
 import com.potential.pos.model.Product;
 import com.potential.pos.model.ReceivingLine;
 import com.potential.pos.model.User;
+import com.potential.pos.money.BusinessDate;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
 import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.ProductAdapter;
 import com.potential.pos.ui.ReceivingLineAdapter;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -374,7 +373,7 @@ public class ReceivingActivity extends AppCompatActivity {
         }
 
         long now = System.currentTimeMillis();
-        int businessDate = businessDateFor(now);
+        int businessDate = BusinessDate.forEpochMillis(now);
         String reference = text(b.inputReference.getText());
 
         long totalCost = 0;
@@ -392,22 +391,45 @@ public class ReceivingActivity extends AppCompatActivity {
 
         b.btnPost.setEnabled(false);
         stockRepository.postReceipt(receipt, lines, posted -> {
-            draftRepository.clear(unused -> {
-                basket.clear();
-                b.inputReference.setText("");
-                renderBasket();
-            }, error -> { });
+            // The receipt is committed the moment this callback runs — say so now,
+            // unconditionally, rather than tying it to whether the draft cleanup below
+            // (a separate, non-critical write) happens to succeed.
             Snackbar.make(b.getRoot(), R.string.receiving_posted_message, Snackbar.LENGTH_LONG).show();
+            clearDraftAfterPost(true);
         }, error -> {
             b.btnPost.setEnabled(!basket.isEmpty());
             Snackbar.make(b.getRoot(), R.string.receiving_post_error, Snackbar.LENGTH_LONG).show();
         });
     }
 
-    private static int businessDateFor(long epochMillis) {
-        LocalDate date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
-                .toLocalDate();
-        return date.getYear() * 10000 + date.getMonthValue() * 100 + date.getDayOfMonth();
+    /**
+     * Stock is already posted by the time this runs, so a failure here never means the
+     * delivery was lost — only that this device's local draft copy is stale. One silent
+     * retry covers a transient write hiccup. If it fails twice, the basket is cleared
+     * anyway (so this screen can't offer to post the same lines again) and the owner is
+     * told plainly not to re-enter the delivery if the lines resurface next time this
+     * screen opens — see AUDIT.md item 1 for why that resurfacing is the actual risk here.
+     */
+    private void clearDraftAfterPost(boolean firstAttempt) {
+        draftRepository.clear(unused -> {
+            basket.clear();
+            b.inputReference.setText("");
+            renderBasket();
+        }, error -> {
+            if (firstAttempt) {
+                clearDraftAfterPost(false);
+                return;
+            }
+            basket.clear();
+            b.inputReference.setText("");
+            renderBasket();
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.receiving_draft_clear_failed_title)
+                    .setMessage(R.string.receiving_draft_clear_failed_message)
+                    .setPositiveButton(R.string.receiving_draft_clear_failed_action, null)
+                    .setCancelable(false)
+                    .show();
+        });
     }
 
     private static String text(CharSequence value) {

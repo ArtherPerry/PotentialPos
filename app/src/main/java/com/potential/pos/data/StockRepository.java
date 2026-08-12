@@ -14,10 +14,8 @@ import com.potential.pos.data.entity.StockBatchEntity;
 import com.potential.pos.data.entity.StockCountEntity;
 import com.potential.pos.data.entity.StockCountLineEntity;
 import com.potential.pos.data.entity.StockMovementEntity;
+import com.potential.pos.money.BusinessDate;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -91,7 +89,7 @@ public final class StockRepository {
         executor.execute(() -> run(() -> {
             long now = System.currentTimeMillis();
             dao().postAdjustment(productId, batchId, qtyMilliSigned, reasonType, note, userId,
-                    now, businessDateFor(now));
+                    now, BusinessDate.forEpochMillis(now));
             return null;
         }, callback, onError));
     }
@@ -105,7 +103,7 @@ public final class StockRepository {
                             @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> {
             long now = System.currentTimeMillis();
-            return dao().startCount(userId, now, businessDateFor(now));
+            return dao().startCount(userId, now, BusinessDate.forEpochMillis(now));
         }, callback, onError));
     }
 
@@ -134,14 +132,8 @@ public final class StockRepository {
                            @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> {
             long now = System.currentTimeMillis();
-            return dao().postCount(countId, userId, now, businessDateFor(now));
+            return dao().postCount(countId, userId, now, BusinessDate.forEpochMillis(now));
         }, callback, onError));
-    }
-
-    private static int businessDateFor(long epochMillis) {
-        LocalDate date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
-                .toLocalDate();
-        return date.getYear() * 10000 + date.getMonthValue() * 100 + date.getDayOfMonth();
     }
 
     private <T> void run(ThrowingSupplier<T> action, @Nullable Callback<T> callback,

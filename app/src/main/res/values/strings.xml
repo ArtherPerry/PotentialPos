@@ -205,6 +205,9 @@
     <string name="receiving_discard_action">Discard</string>
     <string name="receiving_posted_message">Receipt posted</string>
     <string name="receiving_post_error">Could not post — try again</string>
+    <string name="receiving_draft_clear_failed_title">Receipt posted</string>
+    <string name="receiving_draft_clear_failed_message">The stock has already been recorded. This device could not clear its local copy of the draft, though — if these same items appear again next time you open Receiving, do not post them again, they are already recorded.</string>
+    <string name="receiving_draft_clear_failed_action">OK</string>
     <string name="receiving_add_line_error">Could not add item — try again</string>
     <string name="receiving_remove_line_error">Could not remove item — try again</string>
     <string name="receiving_load_error">Could not load — try again</string>

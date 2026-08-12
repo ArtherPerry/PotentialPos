@@ -13,10 +13,9 @@ import com.potential.pos.data.dao.LowStockRow;
 import com.potential.pos.data.dao.ProductSalesRankingRow;
 import com.potential.pos.data.dao.ReportDao;
 import com.potential.pos.data.dao.StockValuationTotals;
+import com.potential.pos.money.BusinessDate;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,7 +55,7 @@ public final class ReportRepository {
     public void expiryReport(int windowDays, @NonNull Callback<ExpiryReportResult> callback,
                               @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> {
-            int today = businessDateFor(System.currentTimeMillis());
+            int today = BusinessDate.forEpochMillis(System.currentTimeMillis());
             int windowEnd = addDays(today, windowDays);
             ReportDao dao = dao();
             ExpiryReportTotals totals = dao.expiryReportTotals(windowEnd);
@@ -83,7 +82,7 @@ public final class ReportRepository {
                                      @NonNull Callback<List<ProductSalesRankingRow>> callback,
                                      @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> {
-            int today = businessDateFor(System.currentTimeMillis());
+            int today = BusinessDate.forEpochMillis(System.currentTimeMillis());
             int startDate = addDays(today, -(windowDays - 1));
             return sort == SalesRankingSort.UNITS
                     ? dao().salesRankingByUnits(startDate, today)
@@ -95,16 +94,10 @@ public final class ReportRepository {
     public void dailySummaryReport(int windowDays, @NonNull Callback<List<DailySummaryRow>> callback,
                                     @Nullable FailureCallback onError) {
         executor.execute(() -> run(() -> {
-            int today = businessDateFor(System.currentTimeMillis());
+            int today = BusinessDate.forEpochMillis(System.currentTimeMillis());
             int startDate = addDays(today, -(windowDays - 1));
             return dao().dailySummaryReport(startDate, today);
         }, callback, onError));
-    }
-
-    private static int businessDateFor(long epochMillis) {
-        LocalDate date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
-                .toLocalDate();
-        return date.getYear() * 10000 + date.getMonthValue() * 100 + date.getDayOfMonth();
     }
 
     private static int addDays(int yyyymmdd, int days) {

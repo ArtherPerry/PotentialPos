@@ -25,6 +25,7 @@ import com.potential.pos.databinding.ActivitySaleBinding;
 import com.potential.pos.model.CartLine;
 import com.potential.pos.model.Product;
 import com.potential.pos.model.User;
+import com.potential.pos.money.BusinessDate;
 import com.potential.pos.money.CashRounding;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.ui.AccountSheet;
@@ -32,9 +33,6 @@ import com.potential.pos.ui.CartAdapter;
 import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.QuickKeyAdapter;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -256,7 +254,7 @@ public class SaleActivity extends AppCompatActivity {
                 : 0;
 
         long now = System.currentTimeMillis();
-        int businessDate = businessDateFor(now);
+        int businessDate = BusinessDate.forEpochMillis(now);
 
         SaleEntity sale = new SaleEntity(0, UUID.randomUUID().toString(), "", 0,
                 SaleEntity.STATUS_COMPLETED, null, currentUser.id, now, businessDate,
@@ -296,12 +294,6 @@ public class SaleActivity extends AppCompatActivity {
             b.btnCharge.setEnabled(!viewModel.isEmpty());
             Snackbar.make(b.getRoot(), R.string.sale_write_failed, Snackbar.LENGTH_LONG).show();
         });
-    }
-
-    private static int businessDateFor(long epochMillis) {
-        LocalDate date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
-                .toLocalDate();
-        return date.getYear() * 10000 + date.getMonthValue() * 100 + date.getDayOfMonth();
     }
 
     /**
