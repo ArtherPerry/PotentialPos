@@ -5,12 +5,12 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.potential.pos.data.Session;
 import com.potential.pos.databinding.ActivityHubBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.ui.AccountSheet;
+import com.potential.pos.ui.Insets;
 
 public class HubActivity extends AppCompatActivity {
 
@@ -19,11 +19,10 @@ public class HubActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityHubBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-
-        getWindow().setStatusBarColor(
-                ContextCompat.getColor(this, R.color.accent_dark));
+        Insets.applyTopInset(b.getRoot(), b.heroRow);
 
         User user = Session.current();
         if (user == null) {

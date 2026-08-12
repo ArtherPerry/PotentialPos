@@ -11,6 +11,7 @@ import com.potential.pos.data.Session;
 import com.potential.pos.data.UserRepository;
 import com.potential.pos.databinding.ActivityLoginBinding;
 import com.potential.pos.model.User;
+import com.potential.pos.ui.Insets;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -20,10 +21,10 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        getWindow().setStatusBarColor(
-                androidx.core.content.ContextCompat.getColor(this, R.color.accent));
+        Insets.applyHeroAndScrollable(b.getRoot(), b.heroText, b.cardContent);
 
         userRepository = new UserRepository(this);
 

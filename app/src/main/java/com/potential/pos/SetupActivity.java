@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.potential.pos.data.Session;
 import com.potential.pos.data.SettingRepository;
@@ -13,6 +12,7 @@ import com.potential.pos.data.UserRepository;
 import com.potential.pos.data.security.PasswordHasher;
 import com.potential.pos.databinding.ActivitySetupBinding;
 import com.potential.pos.model.User;
+import com.potential.pos.ui.Insets;
 
 /**
  * First-run only: shown by LoginActivity when there are zero users. Creates
@@ -28,9 +28,10 @@ public class SetupActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivitySetupBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.accent));
+        Insets.applyHeroAndScrollable(b.getRoot(), b.heroText, b.cardContent);
 
         userRepository = new UserRepository(this);
         settingRepository = new SettingRepository(this);

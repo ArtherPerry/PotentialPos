@@ -31,6 +31,7 @@
                 android:tint="#FFF6E4" />
 
             <LinearLayout
+                android:id="@+id/heroText"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="bottom"
@@ -69,6 +70,7 @@
             app:cardElevation="0dp">
 
             <LinearLayout
+                android:id="@+id/cardContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"

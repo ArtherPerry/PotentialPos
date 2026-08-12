@@ -109,6 +109,45 @@ public final class Insets {
         });
     }
 
+    /**
+     * A hero banner that bleeds to the top edge, with scrolling content below it: the hero's own
+     * text/logo content insets from the top and the cutout, and the bottom of the scrolling
+     * content insets from the navigation bar so its lowest button clears the gesture pill.
+     */
+    public static void applyHeroAndScrollable(View root, View heroContent, View scrollBottomContent) {
+        int[] heroBase = capturePadding(heroContent);
+        int[] scrollBase = capturePadding(scrollBottomContent);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
+            heroContent.setPadding(heroBase[0] + bars.left, heroBase[1] + bars.top,
+                    heroBase[2] + bars.right, heroBase[3]);
+            scrollBottomContent.setPadding(scrollBase[0] + bars.left, scrollBase[1],
+                    scrollBase[2] + bars.right, scrollBase[3] + bars.bottom);
+            return insets;
+        });
+    }
+
+    /** A view near the top edge with no toolbar above it insets from the status bar and cutout. */
+    public static void applyTopInset(View root, View view) {
+        int[] base = capturePadding(view);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
+            view.setPadding(base[0] + bars.left, base[1] + bars.top, base[2] + bars.right, base[3]);
+            return insets;
+        });
+    }
+
+    /** A single full-bleed screen with no toolbar and no fixed bar: content insets on every side. */
+    public static void applyContentInset(View view) {
+        int[] base = capturePadding(view);
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
+            view.setPadding(base[0] + bars.left, base[1] + bars.top,
+                    base[2] + bars.right, base[3] + bars.bottom);
+            return insets;
+        });
+    }
+
     private static int[] capturePadding(View v) {
         return new int[]{v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingBottom()};
     }
