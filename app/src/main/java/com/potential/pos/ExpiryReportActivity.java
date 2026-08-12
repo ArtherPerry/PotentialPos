@@ -21,6 +21,7 @@ import com.potential.pos.databinding.ItemReportSectionHeaderBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -42,8 +43,10 @@ public class ExpiryReportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityExpiryReportBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.scrollContent);
 
         User currentUser = Session.current();
         if (currentUser == null) {

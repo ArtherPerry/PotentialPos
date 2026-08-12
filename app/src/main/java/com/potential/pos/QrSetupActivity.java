@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.ShopQr;
 import com.potential.pos.databinding.ActivityQrSetupBinding;
+import com.potential.pos.ui.Insets;
 
 public class QrSetupActivity extends AppCompatActivity {
 
@@ -23,11 +24,10 @@ public class QrSetupActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityQrSetupBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-
-        getWindow().setStatusBarColor(
-                androidx.core.content.ContextCompat.getColor(this, R.color.chrome));
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.scrollContent);
 
         b.toolbar.setNavigationOnClickListener(v -> finish());
 

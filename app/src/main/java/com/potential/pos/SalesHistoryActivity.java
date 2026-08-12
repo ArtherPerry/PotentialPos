@@ -16,6 +16,7 @@ import com.potential.pos.data.dao.SaleHistoryRow;
 import com.potential.pos.databinding.ActivitySalesHistoryBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
+import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.SaleHistoryAdapter;
 
 import java.time.LocalDate;
@@ -40,8 +41,11 @@ public class SalesHistoryActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivitySalesHistoryBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.salesList);
+        Insets.applyBottomInset(b.emptyState);
 
         currentUser = Session.current();
         if (currentUser == null) {

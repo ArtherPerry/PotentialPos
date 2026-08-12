@@ -98,6 +98,19 @@ public final class Insets {
         });
     }
 
+    /**
+     * A single view that reaches the bottom edge on its own, independent of insets already
+     * applied to sibling views under the same root (e.g. an alternate empty state).
+     */
+    public static void applyBottomInset(View view) {
+        int[] base = capturePadding(view);
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(BARS_AND_CUTOUT);
+            view.setPadding(base[0] + bars.left, base[1], base[2] + bars.right, base[3] + bars.bottom);
+            return insets;
+        });
+    }
+
     /** Scrollable content (list/ScrollView) that runs to the bottom edge with no fixed bar below it. */
     public static void applyScrollable(View root, View scrollable) {
         int[] base = capturePadding(scrollable);

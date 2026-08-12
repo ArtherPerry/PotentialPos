@@ -10,7 +10,8 @@
         android:id="@+id/toolbar"
         style="@style/Toolbar.Dark"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
         app:navigationIcon="@drawable/ic_close"
         app:title="@string/qr_setup_title" />
 
@@ -20,6 +21,7 @@
         android:layout_weight="1">
 
         <LinearLayout
+            android:id="@+id/scrollContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"

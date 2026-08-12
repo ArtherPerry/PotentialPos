@@ -17,6 +17,7 @@ import com.potential.pos.databinding.ItemStockValuationRowBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 
 /** What the shelf is worth, valued at each product's moving average cost. */
 public class StockValuationReportActivity extends AppCompatActivity {
@@ -27,8 +28,10 @@ public class StockValuationReportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityStockValuationReportBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.scrollContent);
 
         User currentUser = Session.current();
         if (currentUser == null) {

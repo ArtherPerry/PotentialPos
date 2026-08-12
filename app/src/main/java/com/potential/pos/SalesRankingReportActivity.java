@@ -19,6 +19,7 @@ import com.potential.pos.databinding.ItemSalesRankingRowBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 
 import java.util.List;
 
@@ -36,8 +37,10 @@ public class SalesRankingReportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivitySalesRankingReportBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.scrollContent);
 
         User currentUser = Session.current();
         if (currentUser == null) {

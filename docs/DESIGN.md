@@ -1,6 +1,6 @@
 # Mini Mart POS — Design Document
 
-**Status:** Draft v0.1 — for review
+**Status:** Draft v0.3 — for review
 **Target:** Single-store mini mart, Myanmar
 **Platform:** Android (Java), phone + tablet
 **License intent:** Open source
@@ -45,7 +45,7 @@ Explicitly out of scope, to keep the product coherent:
 | Layer | Choice | Note |
 |---|---|---|
 | Language | Java 17 | Per project preference |
-| Min SDK | 24 (Android 7.0) | Covers older devices still common in market |
+| Min SDK | 26 (Android 8.0) | `java.time` (business-date logic is everywhere in this app) is natively available from API 26 without core library desugaring |
 | Target SDK | Latest stable | |
 | UI | XML views + Material Components | Compose is Kotlin-only |
 | Architecture | MVVM — Activity/Fragment → ViewModel → Repository → DAO | |
@@ -196,8 +196,8 @@ barcode, and typing Burmese product names at checkout speed is not viable.
 | id | INTEGER PK | |
 | uid | TEXT | |
 | receipt_no | TEXT UNIQUE | `yyyyMMdd-NNN`, sequence resets daily. See below. |
-| status | TEXT | `COMPLETED`, `VOIDED`, `RETURN`, `VOID_OF` |
-| voids_sale_id | INTEGER NULL FK | Set on a reversal row |
+| status | TEXT | `COMPLETED`, `VOIDED`, `RETURN`, `VOID_OF` — **not what's implemented, see note below** |
+| voids_sale_id | INTEGER NULL FK | Set on a reversal row — **implemented as `refunds_sale_id`, see note below** |
 | shift_id | INTEGER FK | |
 | user_id | INTEGER FK | Cashier |
 | completed_at | INTEGER | |
@@ -221,6 +221,20 @@ barcode, and typing Burmese product names at checkout speed is not viable.
 > The next number must be derived inside the same transaction that inserts the
 > sale — `MAX(sequence) WHERE business_date = ?`. A counter held anywhere else
 > drifts from reality after a crash or a restore.
+
+> **Current code does not match this table — recorded here, not silently
+> contradicted.** The shipped `SaleEntity` has three statuses —
+> `COMPLETED`, `REFUNDED` (the original, once reversed), and `REFUND_OF`
+> (the reversal row) — not `VOIDED`, `RETURN`, or `VOID_OF`. The
+> reversal-row column is `refunds_sale_id`, not `voids_sale_id`. §3.6's two
+> separate cases — a same-day void of a just-completed sale, and a later
+> customer return — collapse into a single `refund()` operation: it always
+> reverses every line of the original sale (no partial-line selection,
+> despite §4.2 listing "choose lines and quantities" for Return), requires
+> a non-empty note, and is callable by any logged-in user — nothing gates
+> it to manager/owner as §3.6 describes, and nothing writes to
+> `audit_log`, which has no table or entity yet. §3.6 and the "Refunds" row
+> in §9 describe the intended design; this is what actually ships today.
 
 #### `sale_line`
 | Column | Type | Notes |
@@ -761,16 +775,16 @@ will tell you more about the quick-key grid than any amount of planning.
    and a full-width alignment test. *Do this before anything else is built.*
 
 ### Phase 1 — Sell
-5. Product, category, barcode entities, DAOs, repositories
-6. Product editor and list
-7. Quick-key grid and editor
-8. Sale screen — grid, search, cart, cart persistence
-9. Barcode scanning — camera and keyboard-wedge
-10. Tender — cash with rounding, digital with reference
-11. Receipt rendering and printing, drawer pulse
-12. Recent sales, reprint, void, return
-13. Daily summary report
-14. Backup and restore — **test by wiping a device and restoring**
+5. Product, category, barcode entities, DAOs, repositories — **done**
+6. Product editor and list — **done**
+7. Quick-key grid and editor — **partial**: grid renders and feeds the sale screen; drag-to-reorder editor not built
+8. Sale screen — grid, search, cart, cart persistence — **partial**: screen works; cart lives in `SaleViewModel` (survives rotation, not process death) rather than the database
+9. Barcode scanning — camera and keyboard-wedge — **partial**: camera scan auto-adds to cart; a wedge scan into the search box only filters the grid, it does not auto-add
+10. Tender — cash with rounding, digital with reference — **done**
+11. Receipt rendering and printing, drawer pulse — **not started**: no `ReceiptRenderer`/`EscPosTextRenderer`/`PrinterProfile` exist yet
+12. Recent sales, reprint, void, return — **partial**: sales history and refund-with-note are done; void (a same-day full reversal, distinct from a refund) isn't implemented — `SaleEntity` has no `VOIDED`/`VOID_OF` status; reprint is blocked on printing
+13. Daily summary report — **done**
+14. Backup and restore — **not started** — **test by wiping a device and restoring**
 
 ### Phase 2 — Staff accountability
 15. Users, PIN auth, roles, permission gating
@@ -780,13 +794,13 @@ will tell you more about the quick-key grid than any amount of planning.
 19. Lock task mode, `FLAG_SECURE`
 
 ### Phase 3 — Inventory
-20. `stock_movement` ledger, cache maintenance, recalculation use case
-21. Suppliers
-22. Goods receiving, draft and post, moving-average costing
-23. Stock adjustments with reason codes
-24. Stock count, snapshot and variance posting
-25. Stock valuation, low stock, margin reports
-26. Per-product movement audit
+20. `stock_movement` ledger, cache maintenance, recalculation use case — **done** (`RecalculateStockUseCase` exists)
+21. Suppliers — **not started**: no supplier entity or screen
+22. Goods receiving, draft and post, moving-average costing — **done**
+23. Stock adjustments with reason codes — **done**
+24. Stock count, snapshot and variance posting — **done**
+25. Stock valuation, low stock, margin reports — **partial**: stock valuation (with a margin figure in its totals) and low stock are done; there is no separate, dedicated margin report screen
+26. Per-product movement audit — **done**
 
 ### Phase 4 — Depth
 27. Promotions
@@ -844,6 +858,10 @@ Resolved during design. Recorded so they are not relitigated.
 | Refunds | Cashier refunds immediately with a note. Owner reviews at close. Not an approval queue. |
 | Sale editing | Free before payment. Impossible after. Refund only. |
 | Unknown barcode at till | Falls back to search by name. Cashier cannot add the product. |
+| Receiving workflow | **Persistent basket.** Each line is written to a draft table the moment it's added; stock is untouched until the receipt is posted. |
+| Receiving required fields | **Cost, always.** Expiry only when the product has `tracks_expiry` set — non-perishables skip that step entirely. |
+| Adjustments and stock counts | **Owner only.** Writing off or recounting stock is how theft gets hidden from an owner who isn't watching. |
+| Negative stock | **Permitted, never blocks a sale.** Receiving paperwork lags reality; a negative balance is flagged in the low-stock report as a data-quality problem instead of stopping checkout. |
 
 ## 9a. Still open
 
@@ -867,20 +885,39 @@ Resolved during design. Recorded so they are not relitigated.
 
 Recorded honestly. None of it blocks Phase 1, but it is real.
 
-- **No window inset handling.** The app targets SDK 36, so edge-to-edge is
-  enforced on Android 15+. Content currently draws under the status bar,
-  gesture pill and display cutouts. Six deprecated `setStatusBarColor` calls
-  need replacing. **This is the highest-priority debt** — it is invisible on
-  the emulator and broken on real hardware.
-- **No tablet layouts.** `layout-sw600dp` does not exist despite §4.1.
-- **No architecture layer.** Activities call static stores directly. No
-  ViewModel, no repository, no threading. Must be fixed before Room, since
-  Room throws when queried on the main thread.
-- **No state restoration.** `onSaveInstanceState` appears nowhere. Rotating
-  the device loses the cart; process death loses the session.
-- **`notifyDataSetChanged`** in all three adapters instead of `DiffUtil`.
-- **Plaintext passwords** in `UserStore` — prototype scaffolding, delete when
-  the users table lands.
+- **`notifyDataSetChanged`** in all seven `RecyclerView` adapters instead of
+  `DiffUtil` — still true.
+- **No tablet layouts.** `layout-sw600dp` does not exist despite §4.1 — still
+  true.
+- **Session does not survive process death.** `Session` is in-memory only,
+  by design (see its own class doc). 14 of 23 activities call
+  `Session.current()` and redirect to Login if it's null; the rest are leaf
+  screens (Tender, Scan, QrDisplay, QrSetup, Inventory, ProductList,
+  ProductEdit) reached only through an already-gated parent, and none of
+  them touch `Session`, so there is no crash path — but they also do not
+  independently verify authorization. `SaleActivity`'s cart lives in a
+  `ViewModel`, which survives rotation but not process death; the receiving
+  basket and stock count, by contrast, are written to the database as
+  drafts on every change and survive both.
+- **MVVM is only partially real.** §2 states Activity → ViewModel →
+  Repository → DAO, but `SaleViewModel` is the only ViewModel in the app —
+  every other screen calls its repository directly from the Activity. The
+  repository/DAO layering itself is solid (seven repositories, all Room
+  access off the main thread via async callbacks), so this is a naming/
+  consistency gap against §2, not the main-thread-Room-crash risk the
+  original wording implied.
+
+Fixed since this section was last written, verified against the code:
+- ~~No window inset handling~~ — done. Zero `setStatusBarColor` calls remain;
+  `WindowInsetsCompat` handling is centralized in `ui/Insets.java` and every
+  activity calls `Insets.enableEdgeToEdge()`.
+- ~~Six deprecated `setStatusBarColor` calls~~ — zero remain.
+- ~~Plaintext passwords in `UserStore`~~ — `UserStore` no longer exists.
+- ~~No architecture layer / activities call static stores directly~~ —
+  `CatalogStore` is gone; see the MVVM note above for what's still
+  incomplete.
+- ~~QR activities missing from the manifest~~ — both `QrSetupActivity` and
+  `QrDisplayActivity` are registered.
 
 ---
 
@@ -890,3 +927,4 @@ Recorded honestly. None of it blocks Phase 1, but it is real.
 |---|---|---|
 | 0.1 | 2026-08-01 | Initial draft |
 | 0.2 | 2026-08-02 | Pack breaking removed; single barcode per product; batch-level expiry tracking with FEFO added; receipt numbering changed to `yyyyMMdd-NNN`; open questions split into decided/open; technical debt recorded |
+| 0.3 | 2026-08-12 | Min SDK corrected to 26 (matches CLAUDE.md and code; `java.time` needs it); §9 decisions table gained rows for receiving-as-draft, required fields at receiving, owner-only stock corrections, and negative stock; §7 build order annotated against actual code (Phase 1 partially done — printing, backup/restore, void, and the quick-key/keyboard-wedge second halves are outstanding; Phase 3 done except suppliers); §9b technical debt rewritten from a code audit — inset handling, `setStatusBarColor`, `UserStore`, `CatalogStore`, and the QR manifest entries are fixed and removed; session/process-death behavior and the partial-MVVM gap restated accurately |

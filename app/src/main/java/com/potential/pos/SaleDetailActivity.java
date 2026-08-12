@@ -23,6 +23,7 @@ import com.potential.pos.databinding.ActivitySaleDetailBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -49,8 +50,10 @@ public class SaleDetailActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivitySaleDetailBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndFloatingButton(b.getRoot(), b.toolbar, b.btnRefund);
 
         currentUser = Session.current();
         if (currentUser == null) {

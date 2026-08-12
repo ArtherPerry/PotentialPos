@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.potential.pos.data.Session;
 import com.potential.pos.databinding.ActivityReportsBinding;
 import com.potential.pos.model.User;
+import com.potential.pos.ui.Insets;
 
 /**
  * OWNER ONLY — every report here can reveal cost or margin, which staff
@@ -23,8 +24,10 @@ public class ReportsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityReportsBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.menuContainer);
 
         User currentUser = Session.current();
         if (currentUser == null) {

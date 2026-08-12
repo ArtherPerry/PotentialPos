@@ -59,6 +59,7 @@ public class StockCountActivity extends AppCompatActivity {
         b = ActivityStockCountBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         Insets.applyToolbarAndFloatingButton(b.getRoot(), b.toolbar, b.btnPost);
+        Insets.applyBottomInset(b.emptyState);
 
         currentUser = Session.current();
         if (currentUser == null) {

@@ -17,6 +17,7 @@ import com.potential.pos.databinding.ItemLowStockRowBinding;
 import com.potential.pos.databinding.ItemReportSectionHeaderBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Qty;
+import com.potential.pos.ui.Insets;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +35,10 @@ public class LowStockReportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityLowStockReportBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.scrollContent);
 
         User currentUser = Session.current();
         if (currentUser == null) {

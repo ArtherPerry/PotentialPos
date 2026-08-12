@@ -18,6 +18,7 @@ import com.potential.pos.databinding.ActivityDailySummaryReportBinding;
 import com.potential.pos.databinding.ItemDailySummaryRowBinding;
 import com.potential.pos.model.User;
 import com.potential.pos.money.Kyat;
+import com.potential.pos.ui.Insets;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -42,8 +43,10 @@ public class DailySummaryReportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Insets.enableEdgeToEdge(this);
         b = ActivityDailySummaryReportBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        Insets.applyToolbarAndScrollable(b.getRoot(), b.toolbar, b.scrollContent);
 
         User currentUser = Session.current();
         if (currentUser == null) {
