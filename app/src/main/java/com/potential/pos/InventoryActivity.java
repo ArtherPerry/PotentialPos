@@ -64,6 +64,10 @@ public class InventoryActivity extends AppCompatActivity {
                 getString(R.string.inventory_stock_count_subtitle), null,
                 new Intent(this, StockCountActivity.class));
 
+        addRow(getString(R.string.inventory_users_title),
+                getString(R.string.inventory_users_subtitle), null,
+                new Intent(this, UserListActivity.class));
+
         addActionRow(getString(R.string.inventory_recheck_stock_title),
                 getString(R.string.inventory_recheck_stock_subtitle), this::recheckStock);
 

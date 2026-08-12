@@ -57,6 +57,8 @@
     <string name="inventory_stock_adjustment_subtitle">Spoilage, damage, staff use</string>
     <string name="inventory_stock_count_title">Stock count</string>
     <string name="inventory_stock_count_subtitle">Count the shelf, fix the system</string>
+    <string name="inventory_users_title">Users</string>
+    <string name="inventory_users_subtitle">Add staff, reset passwords</string>
     <string name="inventory_suppliers_title">Suppliers</string>
     <string name="inventory_suppliers_subtitle">Who you buy from</string>
     <string name="inventory_coming_soon_badge">Soon</string>
@@ -64,6 +66,47 @@
     <string name="inventory_recheck_stock_subtitle">Rebuild quantities from the ledger</string>
     <string name="inventory_recheck_stock_success">Stock recalculated</string>
     <string name="inventory_recheck_stock_error">Could not recalculate stock</string>
+
+    <!-- User management -->
+    <string name="user_list_title">Users</string>
+    <string name="user_list_add_cd">Add user</string>
+    <string name="user_list_load_error">Could not load users</string>
+    <string name="user_row_meta">%1$s · %2$s</string>
+    <string name="user_role_owner">Owner</string>
+    <string name="user_role_staff">Staff</string>
+    <string name="user_row_inactive_badge">Inactive</string>
+    <string name="user_edit_title_new">New user</string>
+    <string name="user_edit_title_edit">Edit user</string>
+    <string name="user_display_name_hint">Display name</string>
+    <string name="user_display_name_required">Enter a display name</string>
+    <string name="user_username_hint">Username</string>
+    <string name="user_password_hint">Password</string>
+    <string name="user_confirm_password_hint">Confirm password</string>
+    <string name="user_role_label">Role</string>
+    <string name="user_save">Save</string>
+    <string name="user_saved">User saved</string>
+    <string name="user_load_error">Could not load this user</string>
+    <string name="user_save_error">Could not save changes</string>
+    <string name="user_demote_last_owner_error">Cannot change the last active owner to staff</string>
+    <string name="user_reset_password_button">Reset password</string>
+    <string name="user_reset_password_title">Reset password</string>
+    <string name="user_reset_password_message">You cannot see this user\'s current password. Once you set a new one, you will be able to log in as them until they change it — there is no other way to reset a forgotten password.</string>
+    <string name="user_new_password_hint">New password</string>
+    <string name="user_confirm_new_password_hint">Confirm new password</string>
+    <string name="user_reset_password_confirm">Reset password</string>
+    <string name="user_password_reset_success">Password reset</string>
+    <string name="user_password_reset_error">Could not reset password — try again</string>
+    <string name="user_toggle_active_deactivate">Deactivate user</string>
+    <string name="user_toggle_active_reactivate">Reactivate user</string>
+    <string name="user_toggle_active_self_disabled">This is the account you\'re logged in as</string>
+    <string name="user_deactivate_title">Deactivate this user?</string>
+    <string name="user_deactivate_message">%1$s will no longer be able to log in. Their past sales stay on record.</string>
+    <string name="user_deactivate_confirm">Deactivate</string>
+    <string name="user_deactivate_last_owner_error">Cannot deactivate the last active owner</string>
+    <string name="user_reactivate_title">Reactivate this user?</string>
+    <string name="user_reactivate_message">%1$s will be able to log in again.</string>
+    <string name="user_reactivate_confirm">Reactivate</string>
+    <string name="user_toggle_active_error">Could not update this user — try again</string>
 
     <!-- Product list -->
     <string name="product_list_title">Products</string>

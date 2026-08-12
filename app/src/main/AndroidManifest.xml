@@ -35,6 +35,8 @@
         <activity android:name=".StockAdjustmentActivity" />
         <activity android:name=".StockCountActivity" />
         <activity android:name=".StockHistoryActivity" />
+        <activity android:name=".UserListActivity" />
+        <activity android:name=".UserEditActivity" />
         <activity android:name=".ReportsActivity" />
         <activity android:name=".ExpiryReportActivity" />
         <activity android:name=".LowStockReportActivity" />
