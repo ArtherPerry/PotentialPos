@@ -2,6 +2,7 @@ package com.potential.pos;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -35,6 +36,8 @@ import java.util.Locale;
  * — see DESIGN.md §6, out of scope for this step.
  */
 public class SaleDetailActivity extends AppCompatActivity {
+
+    private static final String TAG = "SaleDetailActivity";
 
     public static final String EXTRA_SALE_ID = "sale_id";
 
@@ -89,7 +92,11 @@ public class SaleDetailActivity extends AppCompatActivity {
             String name = setting == null || setting.value == null ? "" : setting.value.trim();
             b.shopName.setText(name);
             b.shopName.setVisibility(name.isEmpty() ? View.GONE : View.VISIBLE);
-        }, error -> { });
+        }, error -> {
+            Log.w(TAG, "Shop name load failed", error);
+            Snackbar.make(b.getRoot(), R.string.sale_detail_shop_name_error, Snackbar.LENGTH_LONG)
+                    .show();
+        });
     }
 
     private void loadDetail() {

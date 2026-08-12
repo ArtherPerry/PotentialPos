@@ -70,6 +70,7 @@
     <string name="product_list_search_hint">Search name or barcode</string>
     <string name="product_list_empty">No products yet. Tap + to add one.</string>
     <string name="product_list_add_cd">Add product</string>
+    <string name="product_list_search_error">Could not search — try again</string>
     <string name="product_row_stock">Qty %1$s</string>
 
     <!-- Product edit -->
@@ -336,6 +337,7 @@
     <string name="receipt_tendered_change">Tendered %1$s · Change %2$s</string>
     <string name="receipt_reference">Ref %1$s</string>
     <string name="sale_detail_load_error">Could not load this receipt</string>
+    <string name="sale_detail_shop_name_error">Could not load shop name</string>
 
     <!-- Refund -->
     <string name="refund_action">Refund</string>

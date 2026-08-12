@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -51,6 +52,8 @@ import java.util.UUID;
  * touches the draft table.
  */
 public class ReceivingActivity extends AppCompatActivity {
+
+    private static final String TAG = "ReceivingActivity";
 
     private ActivityReceivingBinding b;
     private ProductRepository productRepository;
@@ -163,7 +166,10 @@ public class ReceivingActivity extends AppCompatActivity {
             if (maybeOfferResume && !basket.isEmpty()) {
                 showResumeDialog();
             }
-        }, error -> { });
+        }, error -> {
+            Log.w(TAG, "Draft load failed", error);
+            Snackbar.make(b.getRoot(), R.string.receiving_load_error, Snackbar.LENGTH_LONG).show();
+        });
     }
 
     private void showResumeDialog() {
@@ -395,7 +401,7 @@ public class ReceivingActivity extends AppCompatActivity {
             // unconditionally, rather than tying it to whether the draft cleanup below
             // (a separate, non-critical write) happens to succeed.
             Snackbar.make(b.getRoot(), R.string.receiving_posted_message, Snackbar.LENGTH_LONG).show();
-            clearDraftAfterPost(true);
+            clearDraftAfterPost(posted.id, true);
         }, error -> {
             b.btnPost.setEnabled(!basket.isEmpty());
             Snackbar.make(b.getRoot(), R.string.receiving_post_error, Snackbar.LENGTH_LONG).show();
@@ -410,16 +416,21 @@ public class ReceivingActivity extends AppCompatActivity {
      * told plainly not to re-enter the delivery if the lines resurface next time this
      * screen opens — see AUDIT.md item 1 for why that resurfacing is the actual risk here.
      */
-    private void clearDraftAfterPost(boolean firstAttempt) {
+    private void clearDraftAfterPost(long receiptId, boolean firstAttempt) {
         draftRepository.clear(unused -> {
             basket.clear();
             b.inputReference.setText("");
             renderBasket();
         }, error -> {
             if (firstAttempt) {
-                clearDraftAfterPost(false);
+                Log.w(TAG, "Draft clear failed after posting receipt " + receiptId
+                        + ", retrying once", error);
+                clearDraftAfterPost(receiptId, false);
                 return;
             }
+            Log.e(TAG, "Draft clear failed twice after posting receipt " + receiptId
+                    + " — stale receiving_draft_line rows may resurface next time this screen"
+                    + " opens", error);
             basket.clear();
             b.inputReference.setText("");
             renderBasket();

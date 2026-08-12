@@ -4,12 +4,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.potential.pos.data.ProductRepository;
 import com.potential.pos.databinding.ActivityProductListBinding;
 import com.potential.pos.model.Product;
@@ -17,6 +19,8 @@ import com.potential.pos.ui.Insets;
 import com.potential.pos.ui.ProductAdapter;
 
 public class ProductListActivity extends AppCompatActivity {
+
+    private static final String TAG = "ProductListActivity";
 
     private ActivityProductListBinding b;
     private ProductAdapter adapter;
@@ -80,6 +84,10 @@ public class ProductListActivity extends AppCompatActivity {
             boolean empty = results.isEmpty();
             b.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
             b.productList.setVisibility(empty ? View.GONE : View.VISIBLE);
-        }, error -> { });
+        }, error -> {
+            Log.w(TAG, "Product search failed", error);
+            Snackbar.make(b.getRoot(), R.string.product_list_search_error, Snackbar.LENGTH_LONG)
+                    .show();
+        });
     }
 }

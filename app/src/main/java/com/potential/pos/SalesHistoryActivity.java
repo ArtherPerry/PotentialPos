@@ -3,6 +3,7 @@ package com.potential.pos;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,6 +29,8 @@ import java.util.Locale;
  * everyone's — enforced in {@link SaleRepository}, not here.
  */
 public class SalesHistoryActivity extends AppCompatActivity {
+
+    private static final String TAG = "SalesHistoryActivity";
 
     private ActivitySalesHistoryBinding b;
     private SaleRepository saleRepository;
@@ -117,7 +120,11 @@ public class SalesHistoryActivity extends AppCompatActivity {
                 Snackbar.LENGTH_LONG).show());
 
         saleRepository.summaryForDate(currentUser, businessDate, this::renderSummary,
-                error -> { });
+                error -> {
+                    Log.w(TAG, "Summary load failed", error);
+                    Snackbar.make(b.getRoot(), R.string.sales_history_load_error,
+                            Snackbar.LENGTH_LONG).show();
+                });
     }
 
     private void renderSummary(DailySummary summary) {
