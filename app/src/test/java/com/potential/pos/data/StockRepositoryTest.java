@@ -37,7 +37,8 @@ import java.util.Locale;
 @Config(sdk = 34)
 public class StockRepositoryTest {
 
-    private static final User OWNER = new User(3L, "owner", "Test Owner", User.Role.OWNER);
+    private static final User OWNER =
+            new User(3L, "owner", "Test Owner", User.Role.OWNER, true);
 
     private PotentialDatabase database;
     private StockDao stockDao;

@@ -37,7 +37,8 @@ import java.util.List;
 @Config(sdk = 34)
 public class SaleRepositoryTest {
 
-    private static final User CASHIER = new User(7L, "cashier", "Test Cashier", User.Role.STAFF);
+    private static final User CASHIER =
+            new User(7L, "cashier", "Test Cashier", User.Role.STAFF, true);
 
     private PotentialDatabase database;
     private SaleDao saleDao;

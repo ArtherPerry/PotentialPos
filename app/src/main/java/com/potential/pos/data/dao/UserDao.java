@@ -26,9 +26,16 @@ public interface UserDao {
     @Query("UPDATE user SET active = :active WHERE id = :id")
     void setActive(long id, boolean active);
 
+    @Query("UPDATE user SET display_name = :displayName, role = :role WHERE id = :id")
+    void update(long id, String displayName, String role);
+
     @Query("UPDATE user SET password_hash = :hash, password_salt = :salt WHERE id = :id")
     void updatePassword(long id, String hash, String salt);
 
     @Query("SELECT COUNT(*) FROM user")
     int countAll();
+
+    /** Used to guard against locking the shop out of its own inventory and reports. */
+    @Query("SELECT COUNT(*) FROM user WHERE role = 'OWNER' AND active = 1")
+    int countActiveOwners();
 }
