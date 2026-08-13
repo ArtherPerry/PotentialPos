@@ -8,6 +8,7 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.potential.pos.data.dao.BackupDao;
 import com.potential.pos.data.dao.ProductDao;
 import com.potential.pos.data.dao.ReceivingDraftDao;
 import com.potential.pos.data.dao.ReportDao;
@@ -57,6 +58,12 @@ public abstract class PotentialDatabase extends RoomDatabase {
 
     public static final String DB_NAME = "potential.db";
 
+    /**
+     * Kept in sync with {@code @Database(version = ...)} above by hand — Room's annotation value
+     * isn't readable at runtime, and a backup file's header needs a plain int to compare against.
+     */
+    public static final int SCHEMA_VERSION = 5;
+
     private static volatile PotentialDatabase instance;
 
     public abstract SettingDao settingDao();
@@ -72,6 +79,8 @@ public abstract class PotentialDatabase extends RoomDatabase {
     public abstract ReceivingDraftDao receivingDraftDao();
 
     public abstract ReportDao reportDao();
+
+    public abstract BackupDao backupDao();
 
     /** Adds the user, product, sale, sale_line and sale_tender tables. */
     static final androidx.room.migration.Migration MIGRATION_1_2 =
@@ -355,6 +364,18 @@ public abstract class PotentialDatabase extends RoomDatabase {
                         .build();
             }
             return instance;
+        }
+    }
+
+    /**
+     * Closes the current connection and forgets it, so the next {@link #getInstance} call
+     * reopens whatever file is at {@link #DB_NAME}. Used only by restore, after the live file has
+     * been atomically swapped for the newly-populated one — nothing else should ever need this.
+     */
+    public static synchronized void closeAndReset() {
+        if (instance != null) {
+            instance.close();
+            instance = null;
         }
     }
 }

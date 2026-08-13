@@ -672,14 +672,35 @@ Never plaintext, never MD5, never SHA-1.
 **This is where an encrypted database leaks.** A backup written in plaintext to
 an SD card defeats §5.1 entirely.
 
-- Exports are AES-256-GCM encrypted with a key derived (PBKDF2, ≥ 200,000
-  iterations, random salt) from a passphrase the owner sets during setup.
-- The passphrase is **not** stored anywhere in the app. Restore requires it.
-- The setup screen must state plainly, in Burmese and English, that losing the
-  passphrase means the backup is unrecoverable. Require typing it twice and
-  confirming a checkbox.
-- File format: salt ‖ IV ‖ ciphertext ‖ GCM tag, with a short magic header and
-  a version byte so future format changes are detectable.
+- **Encryption is optional, defaulting ON — not mandatory.** An earlier
+  version of this section required a passphrase on every backup. That's
+  wrong for this owner: they are a non-technical shopkeeper, and a forgotten
+  passphrase fourteen months from now destroys the backup as completely as a
+  lost tablet does, with no recovery path either way. It's their shop and
+  their risk to weigh, so the app defaults to encrypted and makes turning it
+  off a deliberate, explained choice rather than a silent one — see the
+  backup screen requirements below. The choice must be informed, not a
+  checkbox clicked past.
+- When encryption is on: AES-256-GCM, key derived (PBKDF2, ≥ 200,000
+  iterations, random salt) from a passphrase the owner sets at backup time.
+  The passphrase is **not** stored anywhere in the app — restore requires it,
+  and losing it means losing the backup with no recovery.
+- Turning encryption off requires an explicit confirmation stating the file
+  can be read by anyone who gets hold of it. Turning it on requires the
+  passphrase twice and states plainly that losing it means losing the backup.
+- The database itself is **not** copied as a raw file. `PotentialDatabase`'s
+  SQLCipher passphrase is wrapped by a non-exportable AndroidKeyStore key
+  (§5.1) — a raw copy of the `.db` file would carry that device-bound
+  wrapping with it and be unrestorable on any other device, the exact
+  failure a backup exists to prevent. Instead, every table is serialised to
+  JSON, which is itself portable, and *that* payload is what gets encrypted
+  (or left plain) under the backup's own passphrase — a layer entirely
+  separate from, and independent of, the on-device SQLCipher encryption.
+- File format: a header (magic, format version, encrypted flag, app version,
+  schema version, creation timestamp) always written in the clear, so restore
+  can identify a file and show what it's about to do before asking for a
+  passphrase — followed by the payload, either plain (flagged, not hidden)
+  or `salt ‖ IV ‖ ciphertext ‖ GCM tag`.
 
 ### 5.4 Device hardening
 
