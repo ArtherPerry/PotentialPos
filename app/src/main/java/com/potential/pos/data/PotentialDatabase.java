@@ -61,6 +61,9 @@ public abstract class PotentialDatabase extends RoomDatabase {
     /**
      * Kept in sync with {@code @Database(version = ...)} above by hand — Room's annotation value
      * isn't readable at runtime, and a backup file's header needs a plain int to compare against.
+     *
+     * <p>Bumping this makes real schema-5 backups restorable-older-than-current for the first
+     * time — see the tripwire note on {@code BackupFormat}'s class doc before shipping the bump.
      */
     public static final int SCHEMA_VERSION = 5;
 

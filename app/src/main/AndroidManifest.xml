@@ -37,6 +37,8 @@
         <activity android:name=".StockHistoryActivity" />
         <activity android:name=".UserListActivity" />
         <activity android:name=".UserEditActivity" />
+        <activity android:name=".BackupActivity" />
+        <activity android:name=".RestoreActivity" />
         <activity android:name=".ReportsActivity" />
         <activity android:name=".ExpiryReportActivity" />
         <activity android:name=".LowStockReportActivity" />

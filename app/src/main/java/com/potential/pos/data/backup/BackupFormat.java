@@ -36,6 +36,16 @@ import javax.crypto.spec.SecretKeySpec;
  * <p>Every variable-length field is length-prefixed, so a truncated stream fails with a plain
  * {@link EOFException} (wrapped as {@link BackupCorruptException}) instead of silently
  * misreading whatever bytes happen to follow.
+ *
+ * <p><b>The {@code schemaVersion} header field is a live tripwire, not just metadata.</b>
+ * {@code PotentialDatabase.SCHEMA_VERSION} is 5 today, and schema 5 is the only version any
+ * backup has ever been written at — {@code BackupRepository.checkSchemaVersion} refuses anything
+ * older with {@code BackupUnsupportedSchemaException}, because there has never been an older
+ * backup to test that path against, and no JSON migration path has been built for one. The
+ * moment {@code SCHEMA_VERSION} bumps to 6, that stops being theoretical: real schema-5 backups
+ * exist in the wild, and restoring one will throw for real. Build the versioned {@code
+ * BackupJsonCodec} migration path (or a deliberate decision not to) before shipping that bump —
+ * don't let it be discovered by an owner's restore failing instead.
  */
 public final class BackupFormat {
 

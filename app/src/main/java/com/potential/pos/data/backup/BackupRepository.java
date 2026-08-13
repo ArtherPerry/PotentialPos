@@ -111,6 +111,20 @@ public final class BackupRepository {
         executor.execute(() -> run(() -> previewCounts(in, header, passphrase), callback, onError));
     }
 
+    /**
+     * Same as the other {@link #previewCounts}, but for a stream positioned at the very start of
+     * the file rather than one that already had its header consumed — convenient for callers
+     * that reopen a fresh stream (e.g. from a SAF {@code Uri}) for each step of restore.
+     */
+    public void previewCounts(@NonNull InputStream in, @Nullable char[] passphrase,
+                               @NonNull Callback<RestoreCounts> callback,
+                               @Nullable FailureCallback onError) {
+        executor.execute(() -> run(() -> {
+            BackupHeader header = BackupFormat.readHeader(in);
+            return previewCounts(in, header, passphrase);
+        }, callback, onError));
+    }
+
     static RestoreCounts previewCounts(InputStream in, BackupHeader header,
                                         @Nullable char[] passphrase)
             throws IOException, GeneralSecurityException, JSONException {
@@ -187,15 +201,20 @@ public final class BackupRepository {
         }
         deleteDatabaseFiles(oldFile);
 
-        // Best-effort: the sale ledger is already safely swapped by this point. A QR write
-        // failure here leaves the previous QR in place, which is recoverable, not corrupting.
-        if (tables.shopQrImage != null) {
-            try (OutputStream imageOut = new FileOutputStream(ShopQr.imageFile(appContext))) {
-                imageOut.write(tables.shopQrImage);
+        // Best-effort, and deliberately swallowed: the sale ledger is already safely swapped by
+        // this point, so a caller seeing this method return successfully must be able to trust
+        // that. A QR write failure here leaves the previous QR in place - recoverable by trying
+        // the restore again, not a reason to report the whole restore as failed when it wasn't.
+        try {
+            if (tables.shopQrImage != null) {
+                try (OutputStream imageOut = new FileOutputStream(ShopQr.imageFile(appContext))) {
+                    imageOut.write(tables.shopQrImage);
+                }
+                ShopQr.setLabel(appContext, tables.shopQrLabel != null ? tables.shopQrLabel : "Shop QR");
+            } else {
+                ShopQr.clear(appContext);
             }
-            ShopQr.setLabel(appContext, tables.shopQrLabel != null ? tables.shopQrLabel : "Shop QR");
-        } else {
-            ShopQr.clear(appContext);
+        } catch (IOException ignored) {
         }
     }
 

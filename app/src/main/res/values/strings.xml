@@ -59,6 +59,8 @@
     <string name="inventory_stock_count_subtitle">Count the shelf, fix the system</string>
     <string name="inventory_users_title">Users</string>
     <string name="inventory_users_subtitle">Add staff, reset passwords</string>
+    <string name="inventory_backup_title">Backup &amp; restore</string>
+    <string name="inventory_backup_subtitle">Save a copy, or bring one back</string>
     <string name="inventory_suppliers_title">Suppliers</string>
     <string name="inventory_suppliers_subtitle">Who you buy from</string>
     <string name="inventory_coming_soon_badge">Soon</string>
@@ -437,4 +439,58 @@
     <!-- Cart line item -->
     <string name="cart_reduce_qty_cd">Reduce quantity</string>
     <string name="cart_increase_qty_cd">Increase quantity</string>
+
+    <!-- Backup -->
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="backup_section_backup">Backup</string>
+    <string name="backup_encrypt_switch_label">Encrypt this backup</string>
+    <string name="backup_encrypt_switch_hint">Recommended. Without a passphrase, anyone who gets this file can read your shop\'s sales, product and staff data.</string>
+    <string name="backup_last_backup_none">No backup has been made on this device yet.</string>
+    <string name="backup_last_backup_info">Last backup: %1$s (%2$s)</string>
+    <string name="backup_create_button">Create backup now</string>
+    <string name="backup_section_restore">Restore</string>
+    <string name="backup_restore_explanation">Restoring replaces everything on this device with what\'s in the backup file. Do this only if you know what you\'re about to bring back.</string>
+    <string name="backup_restore_button">Restore from backup…</string>
+    <string name="backup_disable_encryption_title">Turn off encryption?</string>
+    <string name="backup_disable_encryption_message">This backup will be saved as plain text. Anyone who gets hold of the file - by email, on a shared drive, on a lost phone - will be able to read your shop\'s sales, product and staff data.</string>
+    <string name="backup_disable_encryption_confirm">Turn off</string>
+    <string name="backup_plaintext_confirm_title">This backup won\'t be encrypted</string>
+    <string name="backup_plaintext_confirm_message">Anyone who gets this file can open it and read everything in it. Continue anyway?</string>
+    <string name="backup_plaintext_confirm_button">Create anyway</string>
+    <string name="backup_passphrase_dialog_title">Set a backup passphrase</string>
+    <string name="backup_passphrase_dialog_message">If you forget this passphrase, this backup cannot be recovered - not by you, not by anyone. It is not saved anywhere in the app.</string>
+    <string name="backup_passphrase_hint">Passphrase</string>
+    <string name="backup_confirm_passphrase_hint">Type it again</string>
+    <string name="backup_passphrase_dialog_confirm">Create backup</string>
+    <string name="backup_passphrase_too_short">Must be at least %1$d characters</string>
+    <string name="backup_passphrase_mismatch">Passphrases don\'t match</string>
+    <string name="backup_create_success">Backup created</string>
+    <string name="backup_create_error">Couldn\'t create the backup. Please try again.</string>
+
+    <!-- Restore -->
+    <string name="restore_title">Restore from backup</string>
+    <string name="restore_intro">Choose a backup file. You\'ll see what it is before anything on this device changes.</string>
+    <string name="restore_choose_file_button">Choose backup file</string>
+    <string name="restore_file_info_label">This file</string>
+    <string name="restore_file_info_created">Created: %1$s</string>
+    <string name="restore_file_info_app_version">Made with app version %1$s</string>
+    <string name="restore_file_info_encrypted_yes">Encrypted: Yes</string>
+    <string name="restore_file_info_encrypted_no">Encrypted: No</string>
+    <string name="restore_schema_newer_error">This backup was made by a newer version of the app. Update the app before restoring it.</string>
+    <string name="restore_schema_older_error">This backup is from an older version of the app. Restoring backups that old isn\'t supported yet.</string>
+    <string name="restore_unlock_button">Unlock</string>
+    <string name="restore_passphrase_required">Enter the passphrase for this backup</string>
+    <string name="restore_wrong_passphrase">Wrong passphrase</string>
+    <string name="restore_preview_error">Couldn\'t read this backup file</string>
+    <string name="restore_counts_summary">This backup contains %1$d sales, %2$d products and %3$d stock movements.</string>
+    <string name="restore_restore_button">Restore…</string>
+    <string name="restore_confirm_dialog_title">This replaces everything</string>
+    <string name="restore_confirm_dialog_message">Every sale, product and staff account currently on this device will be permanently replaced with what\'s in this backup file. This cannot be undone.</string>
+    <string name="restore_confirm_dialog_instruction">Type RESTORE to continue</string>
+    <string name="restore_confirm_word">RESTORE</string>
+    <string name="restore_confirm_dialog_button">Restore</string>
+    <string name="restore_file_read_error">Couldn\'t read that file. It may not be a Potential POS backup.</string>
+    <string name="restore_success">Restore complete. Please sign in again.</string>
+    <string name="restore_schema_mismatch_error">This backup can\'t be restored on this version of the app</string>
+    <string name="restore_commit_error">Restore failed. Nothing on this device was changed.</string>
 </resources>

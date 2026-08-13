@@ -68,6 +68,10 @@ public class InventoryActivity extends AppCompatActivity {
                 getString(R.string.inventory_users_subtitle), null,
                 new Intent(this, UserListActivity.class));
 
+        addRow(getString(R.string.inventory_backup_title),
+                getString(R.string.inventory_backup_subtitle), null,
+                new Intent(this, BackupActivity.class));
+
         addActionRow(getString(R.string.inventory_recheck_stock_title),
                 getString(R.string.inventory_recheck_stock_subtitle), this::recheckStock);
 
